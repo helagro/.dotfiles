@@ -1,3 +1,4 @@
+#!/bin/zsh
 
 function tdxtract {
     local content=$2

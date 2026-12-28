@@ -1,3 +1,5 @@
+#!/bin/zsh
+
 set -- $($MY_SCRIPTS/lang/shell/expand_args.sh $*)
 
 positive_only=false
