@@ -200,6 +200,10 @@ function a_ui {
         elif [[ $line == 'd' ]]; then
             divide
             continue
+        elif [[ $line == 'D' ]]; then
+            my_clear
+            divide
+            continue
         # History toggle
         elif [[ $line == 'h' ]]; then
             hist

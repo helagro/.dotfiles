@@ -152,7 +152,9 @@ function add {
         elif [[ $1 == 'i'* ]]; then
             local instant=${1#i}
         elif [[ $1 == 'mol'* ]]; then
-            local insu=$(printf 'scale = 2; %s / %s' "${1#mol}" "$insulin_glucose_lowering" | bc)
+            local insu=$(printf 'scale = 2; %s / %s' "${1#mol}" "$insulin_glucose_lowering" | bc) || {
+                echo "Invalid insulin equation: ${1#mol} / $insulin_glucose_lowering" | to_color.sh red >&2
+            }
             # [[ $insu - ]]
         elif [[ $1 == 'p'* ]]; then
             local protein=${1#p}
@@ -177,12 +179,16 @@ function add {
     [[ -n $protein ]] && protein "$protein" "$count"
 
     if [[ -n $insu ]]; then
-        local insu_res=$(printf "%f * %f" "$insu" "$count" | bc | tr -d '\n')
+        local insu_res=$(printf "%f * %f" "$insu" "$count" | bc | tr -d '\n') || {
+            echo "Invalid insulin equation: $insu * $count" | to_color.sh red >&2
+        }
         map.sh -m inc diab.insulin_amount $(printf "%f" "$insu_res") 
     fi
 
     if [[ -n $gluten ]]; then
-        local gluten_res=$(printf "%f * %f" "$gluten" "$count" | bc | tr -d '\n')
+        local gluten_res=$(printf "%f * %f" "$gluten" "$count" | bc | tr -d '\n') || {
+            echo "Invalid gluten equation: $gluten * $count" | to_color.sh red >&2
+        }
         map.sh -m inc diab.gluten $(printf "%f" "$gluten") 
     fi
 
@@ -213,7 +219,9 @@ function dec_delay {
 
 function instant {
     [[ -n $2 ]] && local count="$2" || local count=1
-    local total=$(printf "scale = 3; %s * %s" "$1" "$count" | bc | tr -d '\n')
+    local total=$(printf "scale = 3; %s * %s" "$1" "$count" | bc | tr -d '\n') || {
+        echo "Invalid instant equation: $1 * $count" | to_color.sh red >&2
+    }
 
     map.sh -m inc diab.instant $(printf '%f' "$total")
     printf "%s" "$total" 
@@ -222,7 +230,9 @@ function instant {
 # NOTE - Useful for manual tracking
 function protein {
     [[ -n $2 ]] && local count="$2" || local count=1
-    local total=$(printf "scale = 3; %s * %s" "$1" "$count" | bc | tr -d '\n')
+    local total=$(printf "scale = 3; %s * %s" "$1" "$count" | bc | tr -d '\n') || {
+        echo "Invalid protein equation: $1 * $count" | to_color.sh red >&2
+    }
 
     map.sh -m inc diab.protein $(printf '%f' "$total")
 }
@@ -264,7 +274,9 @@ function main {
     fi
 
     if [[ -n $expanded_amount ]]; then
-        carbs=$(printf "scale = 2; %s" "$expanded_amount" | bc | tr -d '\n')
+        carbs=$(printf "scale = 2; %s" "$expanded_amount" | bc | tr -d '\n') || {
+            echo "Invalid expanded amount equation: $expanded_amount" | to_color.sh red >&2
+        }
         if [[ -z $carbs ]]; then
             printf "Expanded amount: " | to_color.sh yellow >&2
             echo "$expanded_amount" | to_color.sh blue >&2  
@@ -312,7 +324,11 @@ function main {
     fi
 
     local instant="$(map.sh -m diab.instant)"
-    inc_delay "$(printf 'scale = 0; %s / 8' $instant | bc | tr -d '\n')"
+
+    local instant_delay="$(printf 'scale = 0; %s / 8' $instant | bc | tr -d '\n')" || {
+        echo "Invalid instant delay equation: $instant / <constant>" | to_color.sh red >&2
+    }
+    inc_delay "$instant_delay"
 
     if (( $instant > 0 )); then
         printf "Instant carbs: " | to_color.sh yellow
