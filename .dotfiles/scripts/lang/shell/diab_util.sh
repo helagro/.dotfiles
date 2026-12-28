@@ -1,5 +1,7 @@
 #!/bin/zsh
 
+set -o pipefail
+
 zmodload zsh/mathfunc
 
 instant_carbs_limit=40.0
@@ -152,7 +154,8 @@ function add {
         elif [[ $1 == 'i'* ]]; then
             local instant=${1#i}
         elif [[ $1 == 'mol'* ]]; then
-            local insu=$(printf 'scale = 2; %s / %s' "${1#mol}" "$insulin_glucose_lowering" | bc) || {
+            local insu
+            insu=$(printf 'scale = 2; %s / %s' "${1#mol}" "$insulin_glucose_lowering" | bc) || {
                 echo "Invalid insulin equation: ${1#mol} / $insulin_glucose_lowering" | to_color.sh red >&2
             }
             # [[ $insu - ]]
@@ -179,14 +182,16 @@ function add {
     [[ -n $protein ]] && protein "$protein" "$count"
 
     if [[ -n $insu ]]; then
-        local insu_res=$(printf "%f * %f" "$insu" "$count" | bc | tr -d '\n') || {
+        local insu_res
+        insu_res=$(printf "%f * %f" "$insu" "$count" | bc | tr -d '\n') || {
             echo "Invalid insulin equation: $insu * $count" | to_color.sh red >&2
         }
         map.sh -m inc diab.insulin_amount $(printf "%f" "$insu_res") 
     fi
 
     if [[ -n $gluten ]]; then
-        local gluten_res=$(printf "%f * %f" "$gluten" "$count" | bc | tr -d '\n') || {
+        local gluten_res
+        gluten_res=$(printf "%f * %f" "$gluten" "$count" | bc | tr -d '\n') || {
             echo "Invalid gluten equation: $gluten * $count" | to_color.sh red >&2
         }
         map.sh -m inc diab.gluten $(printf "%f" "$gluten") 
@@ -195,7 +200,8 @@ function add {
     [[ -n $instant ]] && local instant_amt=$(instant "$instant" "$count")
     
     if [[ -n $carbs ]]; then
-        local carbs_amt=$(printf "%s * %s" "$carbs" "$count" | bc | tr -d '\n') || {
+        local carbs_amt
+        carbs_amt=$(printf "%s * %s" "$carbs" "$count" | bc | tr -d '\n') || {
             echo "Invalid carbs equation: $carbs * $count" | to_color.sh red >&2
         }
     fi
@@ -219,7 +225,8 @@ function dec_delay {
 
 function instant {
     [[ -n $2 ]] && local count="$2" || local count=1
-    local total=$(printf "scale = 3; %s * %s" "$1" "$count" | bc | tr -d '\n') || {
+    local total
+    total=$(printf "scale = 3; %s * %s" "$1" "$count" | bc | tr -d '\n') || {
         echo "Invalid instant equation: $1 * $count" | to_color.sh red >&2
     }
 
@@ -230,7 +237,8 @@ function instant {
 # NOTE - Useful for manual tracking
 function protein {
     [[ -n $2 ]] && local count="$2" || local count=1
-    local total=$(printf "scale = 3; %s * %s" "$1" "$count" | bc | tr -d '\n') || {
+    local total
+    total=$(printf "scale = 3; %s * %s" "$1" "$count" | bc | tr -d '\n') || {
         echo "Invalid protein equation: $1 * $count" | to_color.sh red >&2
     }
 
@@ -306,7 +314,8 @@ function main {
             echo "$icr_result" | to_color.sh blue >&2
         fi
 
-        local -F 2 result=$(printf "scale = 2; ( %s ) / %s" "$carbs" "$icr_result" | bc | tr -d '\n') || {
+        local -F 2 result
+        result=$(printf "scale = 2; ( %s ) / %s" "$carbs" "$icr_result" | bc | tr -d '\n') || {
             echo "Invalid from equation: ( $carbs ) / $icr_result" | to_color.sh red >&2
             return 1
         }
@@ -325,7 +334,8 @@ function main {
 
     local instant="$(map.sh -m diab.instant)"
 
-    local instant_delay="$(printf 'scale = 0; %s / 8' $instant | bc | tr -d '\n')" || {
+    local instant_delay
+    instant_delay="$(printf 'scale = 0; %s / 8' $instant | bc | tr -d '\n')" || {
         echo "Invalid instant delay equation: $instant / <constant>" | to_color.sh red >&2
     }
     inc_delay "$instant_delay"
