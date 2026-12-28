@@ -1,3 +1,5 @@
+#!/bin/zsh
+
 max=0
 output=""
 
