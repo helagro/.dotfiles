@@ -9,6 +9,8 @@ function back {
     
     do_now -w p/situations/return > /dev/null
     ob back | cat
+
+    ( glo tracking values | python3 /Users/h/.dotfiles/scripts/lang/python/sync_map.py & ) &>/dev/null
 }
 
 function cook {

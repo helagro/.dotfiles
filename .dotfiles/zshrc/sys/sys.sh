@@ -16,6 +16,10 @@ function is_eve { in_window.sh $eve_start $eve_end; }
 
 
 function has_headphones {
+    if [[ $(uname) != "Darwin" ]]; then
+        return 1
+    fi
+
     system_profiler SPBluetoothDataType | grep -B 99 'Not Connected:' | grep -Eq 'AirPods|Galaxy Buds|Henkes Hörlurar'
 }
 

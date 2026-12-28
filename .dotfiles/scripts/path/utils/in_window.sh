@@ -1,3 +1,5 @@
+#!/bin/zsh
+
 function in_window {
     local start=$1
     local end=$2
