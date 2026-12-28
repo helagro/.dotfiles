@@ -107,7 +107,7 @@ function e {
         if $do_read; then
             rat.sh "$*"
         else
-            nvim "$*"
+            vi "$*"
         fi
         return 0
     elif ls $HOME/.dotfiles/**/$* 2>&1 >/dev/null; then
@@ -116,7 +116,7 @@ function e {
         elif $do_list; then
             ls $HOME/.dotfiles/**/$*
         else
-            nvim $HOME/.dotfiles/**/$*
+            vi $HOME/.dotfiles/**/$*
         fi
         return 0
     else

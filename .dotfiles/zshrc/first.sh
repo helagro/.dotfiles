@@ -139,7 +139,15 @@ function loc {
 
 # ================================== GENERAL ================================= #
 
-function ssid { ipconfig getsummary en0 | awk -F' : ' '/ SSID : / {print $2}'; }
+function ssid { 
+    local uname=$(uname)
+
+    if [[ $uname == 'Darwin' ]]; then
+        ipconfig getsummary en0 | awk -F' : ' '/ SSID : / {print $2}'; 
+    else
+        echo 'NULL'
+    fi
+}
 
 function clear_if_newday {
     local view_name="$1"
@@ -176,7 +184,7 @@ function day {
 }
 
 function is_home {
-    if [[ $* != *'--not-offline' ]]; then
+    if [[ $* != *'--not-offline' && $(uname) == 'Darwin' ]]; then
         # By charger
         ioreg -rn AppleSmartBattery | grep 'C4H10860C7VLV74AS' &>/dev/null
         if [ $? -eq 0 ]; then

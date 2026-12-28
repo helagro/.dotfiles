@@ -43,7 +43,7 @@ function breake {
         config_path="$HOME/Library/Application Support/look_away/config.yaml"
     fi
 
-    nvim "$config_path"
+    vi "$config_path"
 }
 
 function lect {

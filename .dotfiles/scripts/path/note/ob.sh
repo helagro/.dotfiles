@@ -26,7 +26,7 @@ if [[ "$1" == "-e" ]]; then
     function action {
         if [ -e "$1" ]; then
             echo "Found \"$1\""
-            nvim "$1"
+            vi "$1"
             return 0
         else
             return 1
