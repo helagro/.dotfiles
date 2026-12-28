@@ -103,14 +103,19 @@ function act {
 
     # handle specific projects ------------------------------------------------- #
 
+    activity_name_tracking="$activity_name"
+
     if [[ $activity_project =~ "study|p1" ]]; then
         activity_name="main"
+        activity_name_tracking="main"
 
         if [[ $activity_project == "p1" ]]; then
             should_extra -c && echo 'Medd during' | to_color.sh cyan
         fi
 
     elif [[ $activity_project == "sys" ]]; then
+        activity_name_tracking="msys"
+
         if ! $activity_duration_overridden && ! map.sh -s ps.off; then
             echo "Custom duration required" | to_color.sh cyan
             return 1
@@ -188,7 +193,7 @@ function act {
     fi
 
     local start_time=$(date +%H:%M)
-    sw $important_flag -a "$activity_name" "$activity_max_duration"
+    sw $important_flag -a "$activity_name_tracking" "$activity_max_duration"
 
     local stop_time=$(date +%H:%M)
     a "#act ; $start_time TO $stop_time ; $activity_project > $activity_name ; $(time_diff.sh $start_time $stop_time)"

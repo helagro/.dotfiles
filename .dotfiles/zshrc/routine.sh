@@ -280,6 +280,8 @@ function eve {
 
     "$MY_SCRIPTS/secret/wiswi.sh" "$(ssid)" eve
 
+    obc henrik | tail -n +2
+
     if ! $is_visit && $is_online; then
         printf 'Cort: '
         is 'cort' 2

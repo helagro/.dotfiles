@@ -82,7 +82,7 @@ excess=$(expr $log_size - 1000)
 
 if [ $excess -gt 0 ]; then
     del_amt=$(expr $excess + 500)
-    sed -i '' 1,$del_amt'd' $file_path
+    sed -i.bak "1,${del_amt}d" "$file_path" && rm "$file_path.bak"
 fi
 
 # ================================ HANDLE LOG ================================ #

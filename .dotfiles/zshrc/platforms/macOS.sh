@@ -12,7 +12,6 @@ fi
 
 # ----------------------- OTHER ALIASES ---------------------- #
 
-alias vi="nvim"
 alias archive="$HOME/Documents/archiver-go/build/macOS"
 alias wifi="networksetup -setairportpower en0" # ARG - on/off
 alias is_sprint="loc is-running | jq '.is_running'"
@@ -21,6 +20,8 @@ alias tg="toggl"
 alias tgc="toggl current | grep -vE 'Workspace|ID'"
 
 # ------------------------- OTHER FUNCTIONS ------------------------ #
+
+function vi { nvim "$@"; }
 
 function beep {
     local vol=0.7
@@ -187,17 +188,10 @@ function sw {
     local trackActivity=$activity
 
     [[ -n $1 ]] && time=$1
-    [[ 
-        $activity == "medd" || 
-        $activity == "mindwork" || 
-        $activity == "main"
-    ]] && trackable=true
+    [[ $activity =~ "medd|mindwork|main|msys" ]] && trackable=true
 
     if [[ $activity == *"decomp"* ]] && map.sh -s 'opt.track_decomp'; then
         trackActivity="decomp"
-        trackable=true
-    elif [[ $activity == 'sys' ]]; then
-        trackActivity='msys'
         trackable=true
     fi
 
