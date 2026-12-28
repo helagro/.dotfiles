@@ -1,28 +1,34 @@
-source "$HOME/.zshrc"
+source "$HOME/zshrc"
 
 function main {
-    dt=$(date '+%d/%m/%Y %H:%M:%S')
-    echo "\n----- RAN daily.sh AT ($dt) -----\n"
+    echo "\n\n ========================== RUNNING daily.sh ==========================\n"
 
     if [[ $(date +%u) -eq 7 ]]; then
         weekly 2>&1
     fi
 
+    if [[ $(date +%d) -eq 1 ]]; then
+        monthly 2>&1
+    fi
+
     # tasks -------------------------------------------------------------------- #
 
-    todoist --csv l > "$HOME/Desktop/tdl.csv"
+    a "#tmp @todoist_dump $(todoist --csv l | base64)"
 
     # archiver
-    echo "--- archiver"
+    echo "\n----------------- archiver"
     "$HOME/Documents/archiver-go/build/macOS" 2>&1
 
     # add tasks
-    echo "--- add_day_tasks"
-    do_now -w p/plan/day 2>&1
+    echo "\n----------------- add_day_tasks"
+    do_now -w p/auto/day 2>&1
 }
 
 function weekly {
     echo "Running weekly tasks..."
+
+    # Controlls length of lookaway log
+    log.sh -f lookaway
     
     # Log weekly
     if map off; then
@@ -30,25 +36,15 @@ function weekly {
     fi
     
     # List apps
-    echo "--- list_app"
+    echo "\n----------------- list_app"
     cd "$MY_SCRIPTS/lang/shell" && ./list_app.sh 2>&1
-
-    local week=$(date +%-V)
-    if [[ $((week % 4)) -eq 0 ]]; then
-        quadrweekly 2>&1
-    fi
 }
 
-function quadrweekly {
-    echo "Running quadrweekly tasks..."
-}
-
-# ================================== HELPERS ================================= #
-
-function log {
-    cat | $MY_SCRIPTS/lang/shell/utils/log.sh -sof daily
+function monthly {
+    echo "Running monthly tasks..."
+    a.sh '#x ============================== new month =============================='
 }
 
 # =================================== START ================================== #
 
-main | log
+main 2>&1 | log.sh -stof daily

@@ -1,6 +1,6 @@
 timer:
     duration_minutes: 20
-    break_seconds: 20
+    break_seconds: 24
 notifications:
     use_alert: true
     show_notification: true

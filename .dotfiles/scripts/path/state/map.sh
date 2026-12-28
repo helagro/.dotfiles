@@ -1,12 +1,12 @@
 #!/bin/zsh
 
-file="$HOME/.dotfiles/tmp/map.json"
+file_type="storage"
 if [[ $1 == "-m" ]]; then
-    file="/tmp/map.json"
+    file_type="memory"
     shift 1
 
-    if [[ ! -f $file ]]; then
-        echo '{}' > "$file"
+    if [[ ! -f $file_type ]]; then
+        echo '{}' > "$file_type"
     fi
 fi
 
@@ -29,7 +29,7 @@ if [[ $1 == set || $1 == inc ]]; then
     fi
 fi
 
-result=$(python3 $HOME/.dotfiles/scripts/lang/python/map.py "$file" "$@" )
+result=$(python3 $HOME/.dotfiles/scripts/lang/python/map.py "$file_type" "$@" )
 code=$?
 
 if [[ $1 == set || $1 == inc ]]; then

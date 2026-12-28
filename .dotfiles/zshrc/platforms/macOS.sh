@@ -15,7 +15,6 @@ fi
 alias vi="nvim"
 alias archive="$HOME/Documents/archiver-go/build/macOS"
 alias wifi="networksetup -setairportpower en0" # ARG - on/off
-alias oblank="open 'obsidian://vault/vault/_/blank.md'"
 alias is_sprint="loc is-running | jq '.is_running'"
 
 alias tg="toggl"
@@ -54,7 +53,7 @@ function lect {
     # Misc
     ( a.sh 'plan return #b' & )
     [[ $* != *'-s'* ]] && open 'obsidian://open?file=p%2Flect'
-    map.sh set done.lect 1
+    map.sh set today.done.lect 1
 }
 
 
@@ -81,41 +80,6 @@ function theme {
 function on_tab {
     clr
 }
-
-function e {
-    command -v e_checks &>/dev/null && { e_checks "$1" || return 1 }
-
-    if [ -d "$DEV/$1" ]; then
-        code "$DEV/$1"
-    elif [ -d "$DOC/$1" ]; then
-        code "$DOC/$1"
-    elif [ -d "$1" ]; then
-        code "$1"
-    elif [ -e "$*" ]; then
-        nvim "$*"
-        return 0
-    else
-        gclone $1
-
-        if [ $? -eq 0 ]; then
-            code "$DEV/$1"
-        else
-            return 1
-        fi
-    fi
-
-    if [ $# -ge 2 ]; then
-        shift
-        e $*
-    fi
-}
-
-function e_completion {
-    _files -W $DEV
-    _files -W $DOC
-}
-
-compdef e_completion e
 
 # ---------------------- APPLE SHORTCUTS --------------------- #
 
@@ -232,8 +196,10 @@ function sw {
     if [[ $activity == *"decomp"* ]] && map.sh -s 'opt.track_decomp'; then
         trackActivity="decomp"
         trackable=true
+    elif [[ $activity == 'sys' ]]; then
+        trackActivity='msys'
+        trackable=true
     fi
-
 
     # handle pre-timer setup ----------------------------------------------------- #
 
@@ -272,7 +238,6 @@ function sw {
         (( min++ ))
     fi
 
-
     # handle result -------------------------------------------------------------- #
 
     if $just_output; then
@@ -289,10 +254,12 @@ function sw {
                 local track_cmd="$(day) $trackActivity $min #u"
             fi
 
+            printf '%s - ' $(date +%H:%M) | to_color.sh blue
             echo "$track_cmd" | to_color.sh magenta
             a "$track_cmd"
             map.sh inc "s.$trackActivity" $min
         fi
-
+    else
+        echo "$(date +%H:%M)" | to_color.sh blue
     fi
 }

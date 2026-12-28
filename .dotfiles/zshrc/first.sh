@@ -1,14 +1,13 @@
 #!/bin/zsh
 
+# variables ------------------------------------------------------------------ #
+
 export MY_SCRIPTS="$HOME/.dotfiles/scripts"
 export LOCAL_SERVER_IP="192.168.0.198" # "192.168.3.46"
 export chore_reminder="medd during"
 export is_red_tab=false
 
-diab="$MY_SCRIPTS/lang/shell/diab_util.sh"
-ashr="$HOME/.dotfiles/scripts/secret/ash_remind.sh"
-ash="$HOME/.dotfiles/.zshrc/secret/a.sh"
-wiswi="$HOME/.dotfiles/scripts/secret/ssid_switch.sh"
+ash="$HOME/.dotfiles/zshrc/secret/a.sh"
 
 # -------------------------- ALIASES ------------------------- #
 
@@ -31,7 +30,33 @@ setopt HIST_IGNORE_SPACE    # Remove commands starting with space from history, 
 HISTSIZE=10000
 SAVEHIST=20000
 
-# --------------------------- MAIN --------------------------- #
+# =================================== STATE ================================== #
+
+function s_and {
+    while [[ $# -gt 0 ]]; do
+        if [[ $1 == *.* ]]; then 
+            map.sh -s "$1" || return 1
+        else
+            map.sh -s "s.$1" || return 1 
+        fi
+        
+        shift 1
+    done
+}
+
+function s_or {
+    while [[ $# -gt 0 ]]; do
+        if [[ $1 == *.* ]]; then
+            map.sh -s "$1" && return 0
+        else
+            map.sh -s "s.$1" && return 0
+        fi
+        shift 1
+    done
+    return 1
+}
+
+# ==================================== LOC =================================== #
 
 alias loccb="loc p chill && sleep 0.3 && loc dev eve lvl 15"
 
@@ -46,14 +71,6 @@ function locdb {
             loc 'dev/plant?a=off' 
         }&)
     fi
-}
-
-function fun {
-    functions "$@" | bat -l zsh -p --color=always --style=plain --paging=never
-}
-
-function is_online {
-    is_home --not-offline || ping -c1 -t1 8.8.8.8 &>/dev/null
 }
 
 function loc {
@@ -120,6 +137,31 @@ function loc {
     fi
 }
 
+# ================================== GENERAL ================================= #
+
+function ssid { ipconfig getsummary en0 | awk -F' : ' '/ SSID : / {print $2}'; }
+
+function clear_if_newday {
+    local view_name="$1"
+
+    if ! map.sh -m -s "today.cleared.$1"; then
+        printf "\033]1337;ClearScrollback\a"
+        map.sh -m set "today.cleared.$1" true
+    fi
+}
+
+function fun {
+    {
+        printf '# '
+        whence -v "$@"
+        functions "$@"
+    } | bat -l zsh -p --color=always --style=plain --paging=never
+}
+
+function is_online {
+    is_home --not-offline || ping -c1 -t1 8.8.8.8 &>/dev/null
+}
+
 function day {
     if [[ -z "$1" ]]; then
         date +'%Y-%m-%d'
@@ -142,15 +184,8 @@ function is_home {
         fi
     fi
 
-    # By local server
-    loc -t 0.25 --health 2>/dev/null
-    if [ $? -eq 0 ]; then
-        return 0
-    fi
-
-    # By local server cpp
-    loc -c -t 0.05 --health 2>/dev/null
-    if [ $? -eq 0 ]; then
+    local ssid=$(ssid)
+    if [[ $ssid == 'LimitedFolklore' || $ssid == 'suitcase_is_back' ]]; then
         return 0
     fi
 
@@ -178,3 +213,4 @@ function red_mode {
         )
     fi
 }
+

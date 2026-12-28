@@ -24,6 +24,10 @@ else
     echo $is_output | rat.sh -pl 'json'
 fi
 
+if [[ $* == *corr* ]]; then
+  echo "$* - $is_output\n" | log.sh -sf 'is'
+fi
+
 if [ -n "$code" ]; then
     exit $code
 fi

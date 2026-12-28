@@ -62,10 +62,12 @@ function main {
                 action "$vault/_/log/$input.md" 2>/dev/null ||
                 action "$vault/$input.md" 2>/dev/null ||
                 action "$vault/tmp/$input.md" 2>/dev/null ||
+                action "$vault/notes/$input.md" 2>/dev/null ||
 
                 # Globbed
                 action $vault/i/*/$input.md 2>/dev/null ||
                 action $vault/p/*/$input.md 2>/dev/null ||
+                action $vault/notes/*/$input.md 2>/dev/null ||
                 action $vault/_/log/*/$input.md 2>/dev/null
         } || {
             echo "File not found" >&2

@@ -43,6 +43,13 @@ def parse_args():
         action="store_true",
     )
 
+    parser.add_argument(
+        "-T",
+        "--skip-tags",
+        help="Don't print tags at the end",
+        action="store_true"
+    )
+
     return parser.parse_args()
 
 
@@ -76,8 +83,8 @@ def main(input, args):
 
     if args.list:
         print(tags_str)
-    elif found_tags and not args.raw:
-        print(f'<!-- {tags_str} -->')
+    elif found_tags and not args.raw and not args.skip_tags:
+        print(f'\n<!-- {tags_str} -->')
 
 
 def find_start(lines):
@@ -88,7 +95,7 @@ def find_start(lines):
     return -1, -1
 
 
-def excluded_by_tags(line, tags):
+def excluded_by_tags(line, tags) -> bool:
     if not tags:
         return False
 
@@ -100,7 +107,7 @@ def excluded_by_tags(line, tags):
     return False
 
 
-def included_by_tags(line, tags):
+def included_by_tags(line, tags) -> bool:
     if not tags:
         return True
 

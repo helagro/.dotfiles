@@ -76,12 +76,12 @@ function acts {
 
     # done filters --------------------------------------------------------------- #
 
-    if map.sh -s 'done.floss'; then
+    if map.sh -s 'today.done.floss'; then
         output=$(echo "$output" | grep -v 'floss^')
         print -n -u2 "floss, "
     fi
 
-    if map.sh -s 'done.gym'; then
+    if map.sh -s 'today.done.gym'; then
         output=$(echo "$output" | grep -v 'gym^')
         print -n -u2 "gym, "
     fi

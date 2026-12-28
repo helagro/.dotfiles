@@ -1,3 +1,5 @@
+#!/bin/zsh
+
 # ============================== USER CONTANTS ============================== #
 
 # Busy & Easy
@@ -48,9 +50,23 @@ function on_tab {
 }
 
 function run {
-    menu
-
     while :; do
+        clear_if_newday 'acts'
+
+        while :; do
+            menu
+            local ret=$?
+
+            if [[ $ret -eq 1 ]]; then
+                return
+            elif [[ $ret -eq 2 ]]; then
+                continue
+            else
+                echo '' # Print newline
+                break
+            fi
+        done
+
         if $do_act; then
             if ! is_home --guess-yes; then
                 act_filter="away $act_filter"
@@ -68,7 +84,7 @@ function run {
             (map.sh -s 'opt.no_calc' || map.sh -s 'ps.off') && carg="" || carg="-c"
 
             local tasks=$(tdl "$filter" $carg -p)
-            local filtered_ids=$(map.sh -m acts | jq -r 'join("|")' 2>/dev/null)
+            local filtered_ids=$(map.sh -m acts.ids | jq -r 'join("|")' 2>/dev/null)
 
             if [[ -n "$filtered_ids" && -n "$tasks" ]]; then
                 tasks=$(echo "$tasks" | grep -Ev "^($filtered_ids)\ ")
@@ -78,21 +94,6 @@ function run {
         fi
 
         echo "$selection" | colorize
-
-        while :; do
-            menu
-            local ret=$?
-
-            if [[ $ret -eq 1 ]]; then
-                return
-            elif [[ $ret -eq 2 ]]; then
-                continue
-            else
-                break
-            fi
-        done
-        
-        echo ''
     done
 }
 
@@ -210,9 +211,10 @@ function menu {
                     if [[ $action == *"d"* ]]; then
                         # Add to done
                         local project=$(echo "$content" | sed -n 's/.*#\([A-Za-z0-9/]*\).*/\1/p')
+
                         if [[ -n $project && ! $project =~ 'u|Inbox|then|done|hooks' ]]; then
                             local item_text=$(echo "$content" | sed 's/#//g' | sed 's/://g' | td.sh s)
-                            a "#done @$project ; $item_text"
+                            a "#done @$project $item_text"
                         fi
                     fi
                     
@@ -238,7 +240,7 @@ function menu {
         )
         found_match=true
 
-        map.sh -m set acts "[]" 2>/dev/null
+        map.sh -m set acts.ids "[]" 2>/dev/null
     elif [[ $action == *"S"* ]]; then
         act_sync
         found_match=true
@@ -307,7 +309,7 @@ function do_update {
 
 function close {
     if [[ -n "$1" ]]; then
-        map.sh -m add acts "$1" 2>/dev/null
+        map.sh -m add acts.ids "$1" 2>/dev/null
         tdc "$1" >/dev/null &
     fi
 }

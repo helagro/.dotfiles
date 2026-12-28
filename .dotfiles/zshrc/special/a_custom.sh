@@ -19,12 +19,13 @@ pom="@run #other :p tom"
 mv="@mv @home"
 bo="@out #b"
 bm="@mv @home #b"
+Bm="@mv @home :b"
 bmt="@mv @home @tod #b"
 h="@home"
 
 alias tea="drink tea"
 alias water="drink water"
-alias mouwash="map set done.mouthwash true"
+alias mouwash="map set today.done.mouthwash true"
 
 # Time shortcuts
 yd="yesterday"
@@ -51,9 +52,9 @@ function ut {
 
 function remind_eat {
     if in_window.sh "$(map routine.lunch 11:00)" 14:00; then
-        ! map -s done.lunch && is_home && out 'eat lunch'
+        ! map -s today.done.lunch && is_home && out 'eat lunch'
     elif in_window.sh "$(map routine.dinner 17:00)" 21:00; then
-        ! map -s done.dinner && is_home && out 'eat dinner'
+        ! map -s today.done.dinner && is_home && out 'eat dinner'
     fi
 }
 
@@ -137,4 +138,61 @@ function in {
 
 }
 
+function ask {
+    if ! extra; then
+        return 1
+    fi
 
+    local ask_once=false
+    if [[ $1 == *'-o'* ]]; then
+        ask_once=true
+        shift
+
+        local stored_ans=$(map.sh -s today.ask_res."$1")
+        [[ $stored_ans == 'true' ]] && return 0
+        [[ $stored_ans == 'false' ]] && return 1
+    fi
+
+    if in "$1? :" | grep -q 'y$'; then
+        $ask_once && map.sh set today.ask_res true
+        eval "$1"
+    else
+        $ask_once && map.sh set today.ask_res false
+        return 1
+    fi
+}
+
+function inc_log {
+
+    if [[ $1 == '-w' ]]; then
+        local count_words=true
+        shift
+    else
+        local count_words=false
+    fi
+
+    local log_name=$1
+    shift
+
+    if is_occupied && extra; then
+        out "405 - occupied"
+        return 1
+    fi
+
+    if $count_words; then
+        local word_count=${#${(S)*// }}
+        map inc stat.$log_name $word_count
+    else
+        local extra_items="${#${(S)*//[^+]}}"
+        if [[ $* == *" + " || $* == *" +" ]]; then
+            extra_items=$((extra_items - 1))
+        fi
+
+        map inc stat.$log_name $(( 1 + extra_items ))
+    fi
+
+    if extra -c; then
+        local padded=$(printf "%03d" $(map stat.$log_name))
+        print_top_right $padded -C
+    fi
+}

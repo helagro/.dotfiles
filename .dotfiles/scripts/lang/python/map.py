@@ -4,6 +4,10 @@ from fcntl import fcntl
 import json
 import sys
 from typing import cast
+import subprocess
+from pathlib import Path
+
+logger_path = Path("~/.dotfiles/scripts/path/log.sh").expanduser()
 
 # file op -------------------------------------------------------------------- #
 
@@ -34,6 +38,7 @@ def get_value(keys: list[str]):
 
         item = item[key]
 
+    log(f"Get - {'.'.join(keys)} = {item}")
     return item
 
 
@@ -48,8 +53,10 @@ def set_value(keys: list[str], value, unset: bool = False):
 
     if unset:
         del d[keys[-1]]
+        log(f"Unset - {'.'.join(keys)}")
     else:
         d[keys[-1]] = value
+        log(f"Set   - {'.'.join(keys)} = {value}")
 
     save_state(state)
 
@@ -75,6 +82,13 @@ def calc_value(value: str) -> object:
                 return value_parsed
         except Exception:
             return value
+
+
+def log(message: str):
+    subprocess.Popen([str(logger_path), '-tf', f"map_{mapType}", message],
+                     stdout=subprocess.DEVNULL,
+                     stderr=subprocess.DEVNULL,
+                     stdin=subprocess.DEVNULL)
 
 
 # main ----------------------------------------------------------------------- #
@@ -173,6 +187,11 @@ def main():
 
 
 if __name__ == "__main__":
-    mapFile = sys.argv[1]
+    mapType = sys.argv[1] if len(sys.argv) > 1 else 'storage'
+
+    if sys.argv[1] == 'memory':
+        mapFile = Path("/tmp/map.json")
+    else:
+        mapFile = Path("~/.dotfiles/tmp/map.json").expanduser()
 
     main()

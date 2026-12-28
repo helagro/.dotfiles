@@ -3,18 +3,18 @@
 [[ "$PWD" == "$HOME/.dotfiles/config/tabs/"* ]] && is_special_tab=true || is_special_tab=false
 $is_special_tab && [[ "$PWD" == "$HOME/.dotfiles/config/tabs/work" ]] && is_work_tab=true || is_work_tab=false
 
-source "$HOME/.dotfiles/.zshrc/first.sh"
+source "$HOME/.dotfiles/zshrc/first.sh"
 export PATH="$HOME/.dotfiles/scripts/path:$(printf "%s:" "$HOME/.dotfiles/scripts/path"/*/):$PATH"
 
 # ========================== SECRETS ========================= #
 
-if ls "$HOME/.dotfiles/.zshrc/secret" | grep ".sh" >/dev/null; then
-    for file in "$HOME/.dotfiles/.zshrc/secret/always_sourced/"*.sh; do
+if ls "$HOME/.dotfiles/zshrc/secret" | grep ".sh" 2>&1 >/dev/null; then
+    for file in "$HOME/.dotfiles/zshrc/secret/always_sourced/"*.sh; do
         [ -f "$file" ] && source "$file"
     done
 
     if ! $is_work_tab; then 
-        for file in "$HOME/.dotfiles/.zshrc/secret/sys/"*.sh; do
+        for file in "$HOME/.dotfiles/zshrc/secret/sys/"*.sh; do
             [ -f "$file" ] && source "$file"
         done
     fi
@@ -24,14 +24,14 @@ fi
 
 if $is_special_tab; then
     if [[ "$PWD" == "$HOME/.dotfiles/config/tabs/ai"* ]]; then
-        source "$HOME/.dotfiles/.zshrc/special/ai.sh"
+        source "$HOME/.dotfiles/zshrc/special/ai.sh"
         return 0
     fi
 
     if [[ "$PWD" == "$HOME/.dotfiles/config/tabs/hotkey"* ]]; then
-        source "$HOME/.dotfiles/.zshrc/secret/sys/sys.sh"
-        source "$HOME/.dotfiles/.zshrc/secret/hotkey.sh"
-        source "$HOME/.dotfiles/.zshrc/special/hotkey.sh"
+        source "$HOME/.dotfiles/zshrc/secret/sys/sys.sh"
+        source "$HOME/.dotfiles/zshrc/secret/hotkey.sh"
+        source "$HOME/.dotfiles/zshrc/special/hotkey.sh"
 
         if [[ "$PWD" == "$HOME/.dotfiles/config/tabs/hotkey/note" ]]; then
             vim $HOME/Desktop/1.md
@@ -43,7 +43,7 @@ fi
 
 # =================================== GENERAL ================================== #
 
-source "$HOME/.dotfiles/.zshrc/main.sh"
+source "$HOME/.dotfiles/zshrc/main.sh"
 
 # ================================ ALTERED TABS ================================ #
 
@@ -52,7 +52,9 @@ red_mode 0 0
 if $is_work_tab; then
     cd "$HOME"
 else
-    source "$HOME/.dotfiles/.zshrc/sys.sh"
+    for file in "$HOME/.dotfiles/zshrc/sys/"*.sh; do
+        [ -f "$file" ] && source "$file"
+    done
 fi
 
 # ===================== PLATFORM SPECIFIC ==================== #
@@ -67,27 +69,27 @@ if [ "$(uname)" = "Darwin" ]; then
         source "$(brew --prefix)/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh"
     fi
 
-    source "$HOME/.dotfiles/.zshrc/platforms/macOS.sh"
+    source "$HOME/.dotfiles/zshrc/platforms/macOS.sh"
 
 elif [ "$(uname)" = "Linux" ]; then
-    source "$HOME/.dotfiles/.zshrc/platforms/linux.sh"
-    source "$HOME/.dotfiles/.zshrc/secret/linux.sh"
+    source "$HOME/.dotfiles/zshrc/platforms/linux.sh"
+    source "$HOME/.dotfiles/zshrc/secret/linux.sh"
 fi
 
 # ========================== COMPLEX SPECIAL TABS ========================= #
 
 if $is_special_tab; then
     if [[ "$PWD" == "$HOME/.dotfiles/config/tabs/acts" ]]; then
-        source "$HOME/.dotfiles/.zshrc/special/acts.sh"
+        source "$HOME/.dotfiles/zshrc/special/acts.sh"
     elif [[ "$PWD" == "$HOME/.dotfiles/config/tabs/a" ]]; then
-        source "$HOME/.dotfiles/.zshrc/secret/a.sh"
-        source "$HOME/.dotfiles/.zshrc/special/a_custom.sh"
-        source "$HOME/.dotfiles/.zshrc/special/a.sh"
+        source "$HOME/.dotfiles/zshrc/secret/a.sh"
+        source "$HOME/.dotfiles/zshrc/special/a_custom.sh"
+        source "$HOME/.dotfiles/zshrc/special/a.sh"
     elif [[ "$PWD" == "$HOME/.dotfiles/config/tabs/act" ]]; then
-        source "$HOME/.dotfiles/.zshrc/special/act.sh"
+        source "$HOME/.dotfiles/zshrc/special/act.sh"
     fi
 else
-    source "$HOME/.dotfiles/.zshrc/routine.sh"
+    source "$HOME/.dotfiles/zshrc/routine.sh"
 fi
 
 # ========================== PLUGINS ========================= #

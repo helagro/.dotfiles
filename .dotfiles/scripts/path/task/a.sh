@@ -2,6 +2,8 @@
 
 setopt EXTENDED_GLOB
 
+alias my_log="$HOME/.dotfiles/scripts/path/log.sh -tf a"
+
 # NOTE - Needs work without sourcing main
 
 file_path="$HOME/.dotfiles/tmp/a.txt"
@@ -11,6 +13,7 @@ did_local=false
 # -------------------------- PROCESS ------------------------- #
 
 function process {
+    my_log "MISC: processing $1"
 
     # Check conditions
     [ -z "$1" ] && return 1
@@ -55,7 +58,7 @@ function process_local {
 function process_server {
     # return 1 # Disable server processing
 
-    [ -z "$TDA_URL" ] && echo "Missing TDA_URL" && return 1
+    [ -z "$TDA_URL" ] && echo "$(date) - WARN: Missing TDA_URL" && return 1
 
     local json_payload=$(python3 "$HOME/.dotfiles/scripts/lang/python/addMetadata.py" "$1")
     if [ $? -eq 0 ]; then
@@ -69,6 +72,7 @@ function process_server {
 
 function process_todoist_cli {
     # return 1 # Disable todoist cli processing
+    echo "WARN: added $1 via todoist cli"
 
     if ! command -v todoist >/dev/null 2>&1; then
         return 1
@@ -97,6 +101,7 @@ function upload_stored {
 
 function update_map {
     if ! command -v map.sh >/dev/null 2>&1; then
+        echo "WARN: map.sh not found, skipping map update"
         return
     fi
 
@@ -105,8 +110,9 @@ function update_map {
         p="${${p##[[:space:]]#}%%[[:space:]]#}"
 
         ({
-            if printf '%s\n' "$p" | grep -Eq '^[[:alnum:]_]+ -?[0-9]+$'; then
+            if printf '%s\n' "$p" | grep -Eq '^[[:alnum:]_]+ -?[0-9]+(\.[0-9]+)?$'; then
                 local track_parts=(${(z)p})
+                my_log "INFO: Incrementing s.${track_parts[1]} with ${track_parts[2]}"
                 map.sh inc s.${track_parts[1]} ${track_parts[2]}
             fi
         }&)
@@ -116,13 +122,17 @@ function update_map {
 # --------------------------- START -------------------------- #
 
 for input in ${(s:&& :)*}; do
-    (
+    $HOME/.dotfiles/scripts/path/log.sh -f a_item "$input"
+
+    output=$(
         if process "$input" && [ "$did_local" = false ]; then
             upload_stored
         fi
 
         update_map "$input"
-    ) | $HOME/.dotfiles/scripts/lang/shell/utils/log.sh -sof a
+    )
+    
+    [[ -n $output ]] && my_log "$output"
 done
 
 

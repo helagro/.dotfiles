@@ -9,7 +9,7 @@ if [[ -n $1 ]]; then
     # Perminant debug option
     sleep_start="$1"
 else
-    sleep_start=$(is.sh -v sleep_start 1 | python3 $MY_SCRIPTS/lang/python/hm.py | sed 's/"//g' 2>/dev/null)
+    sleep_start=$(is.sh -v sleep_start 1 2>/dev/null | python3 $MY_SCRIPTS/lang/python/hm.py | sed 's/"//g' 2>/dev/null)
 fi
 
 if [ $? -ne 0 ] || [ -z "$sleep_start" ] || [[ $sleep_start == "null" ]]; then

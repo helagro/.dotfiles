@@ -10,8 +10,8 @@ while IFS= read -r line; do
     apps=$(echo "$apps $line ;" | tr -d '\n')
 done <<<"$(list_apps)"
 
-echo "#apps $apps"
-$HOME/.dotfiles/scripts/path/task/a.sh "#apps $apps"
+echo "#tmp @apps $apps"
+$HOME/.dotfiles/scripts/path/task/a.sh "#tmp @apps $apps"
 
 # ------------------------- LIST BREW ------------------------ #
 

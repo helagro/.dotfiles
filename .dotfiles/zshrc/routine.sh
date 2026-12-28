@@ -1,3 +1,4 @@
+#!/bin/zsh
 
 ## @function back
 ## @param {string[]}  Arguments to pass to `loc` function
@@ -15,10 +16,10 @@ function cook {
     map.sh -s ps.off && echo $chore_reminder
 
     if map.sh -s ps.off; then
-        obc diet
+        obc -T diet
     fi
 
-    obc docok
+    obc -T docok
 
     if ! map.sh -m -s act.current; then
         act -n "cook" -L
@@ -33,7 +34,7 @@ function wake {
     if ask 'Involontary?'; then
         a 'woke_early 1'
         ask 'yesterday melatonin 1?' && a 'yesterday melatonin 1'
-        obc woke
+        obc -T woke
 
     # woke deliberatelly --------------------------------------------------------- #
     else
@@ -47,6 +48,12 @@ function wake {
             loc "$@" 2>/dev/null
         fi
 
+        if map.sh -s opt.presentable && ! map.sh -s ps.off; then
+            echo "Salt rinse - presentable"
+        else
+            a '#b **salt rinse** @mv'
+        fi
+
         # Handle cortisone
         local cort_taken
         vared -p 'Cort amt: ' -c cort_taken
@@ -56,17 +63,11 @@ function wake {
 
         ob wake
 
-        if map.sh -s opt.presentable && ! map.sh -s ps.off; then
-            echo "Salt rinse - presentable"
-        else
-            a '#b **salt rinse** @mv'
-        fi
-
         if ! is_home --guess-yes; then
-            "$MY_SCRIPTS/secret/ssid_switch.sh" "$(short ssid)" wake
+            "$MY_SCRIPTS/secret/wiswi.sh" "$(ssid)" wake
         fi
 
-        a '#done @routine wake'
+        a '#done @TASK @routine wake'
         wake_extra "$cort_taken"
     fi
 
@@ -102,7 +103,7 @@ function dawn {
 
     local focus_mode="off"
     local night_shift=0
-    local do_env=true
+    local skip_extra=false
 
     set -- $($MY_SCRIPTS/lang/shell/expand_args.sh $*)
     while [[ $# -gt 0 ]]; do
@@ -115,8 +116,8 @@ function dawn {
             night_shift=1
             shift
             ;;
-        -E | --skip-env)
-            do_env=false
+        -E | --skip-extra)
+            skip_extra=true
             shift
             ;;
         *)
@@ -125,6 +126,8 @@ function dawn {
             ;;
         esac
     done
+
+    { ! $skip_extra && should_extra; } && local should_extra=true || local should_extra=false
 
     # sync ------------------------------------------------------- #
 
@@ -142,7 +145,7 @@ function dawn {
 
     # env -------------------------------------------------------- #
 
-    $do_env && ({
+    ({
         dnd 0
         short -N -s focus "$focus_mode"
         short -s night_shift "$night_shift"
@@ -154,10 +157,10 @@ function dawn {
     local cal=$(info tod)
     echo "$cal" | to_color.sh blue
 
-    obc dawn
+    obc -T dawn
 
     local streaks=$(glo habits streaks)
-    map.sh set 's.gym_ago' "$(echo "$streaks" | jq '.gym')"
+    map.sh set 'streaks' "$streaks"
 
     local forecast=$(weather -l 1)
     if echo $forecast | grep -q "rain"; then
@@ -167,11 +170,11 @@ function dawn {
     later
     echo
 
-    [[ $(ob risk | lines) -gt 1 ]] && ob risk
+    [[ $(ob risk | lines) -gt 1 ]] && map.sh -s opt.feat.risk && ob risk
     if [[ $(ob p | lines) -gt 1 ]]; then
         ob p
     else
-        a '`plan` - missing #b @max_8'
+        a '==`plan` - missing #b @max_7'
     fi
 
     echo $cal | "$MY_SCRIPTS/secret/agenda_switch.sh"
@@ -182,7 +185,7 @@ function dawn {
 
     a '#tmp dawn'
 
-    if should_extra; then
+    if $should_extra; then
         [[ $(ob rule | lines) -gt 1 ]] && ob rule
         echo "$streaks" | bat -p --color=always -l json
 
@@ -204,26 +207,45 @@ function dawn {
 
 function eve {
     local screen decomp tv
+    local skip_flight=false skip_env=false skip_extra=false
+
     set -- $($MY_SCRIPTS/lang/shell/expand_args.sh $*)
 
-    if "$MY_SCRIPTS/lang/shell/is_help.sh" "$*"; then
-        print 'Usage: eve [options...]'
-        printf " %-3s %-20s %s\n" "-F," "" "Skip flight mode"
-        printf " %-3s %-20s %s\n" "-E," "" "Skip environment setup"
-        printf " %-3s %-20s %s\n" "-h," "--help" "Show this help message"
-        return 0
-    fi
+    while [[ $# -gt 0 ]]; do
+        case "$1" in
+        -F | --skip-flight)
+            local skip_flight=true
+            shift
+            ;;
+        --skip-env)
+            local skip_env=true
+            shift
+            ;;
+        -E | --skip-extra)
+            local skip_extra=true
+            shift
+            ;;
+        *)
+            break
+            ;;
+        esac
+    done
 
     local month=$(date +%m)
 
     [[ $(date +%H) -ge 16 ]] && local before_midnight=true || local before_midnight=false
+
     in_window.sh $(map.sh routine.full_detach 21:30) 05:00 && local is_late=true || local is_late=false
+
     map.sh -s s.visit && local is_visit=true || local is_visit=false
     is_home && local is_home=true || local is_home=false
+    is_online && local is_online=true || is_online=false
+
+    { ! $skip_extra && should_extra; } && local should_extra=true || local should_extra=false
 
     # environment ------------------------------------------------ #
 
-    if [[ ! " $@ " == *" -E "* ]]; then
+    if ! $skip_env; then
         (loc p eve &) 2>/dev/null
         theme 1
 
@@ -254,16 +276,18 @@ function eve {
 
     # conditional displays ----------------------------------------------------------- #
 
-    if ! $is_visit; then
+    "$MY_SCRIPTS/secret/wiswi.sh" "$(ssid)" eve
+
+    if ! $is_visit && $is_online; then
         printf 'Cort: '
         is 'cort' 2
 
         if ! $is_late; then
-            if ! map.sh -s done.excuse && map.sh -s opt.feat.excuse_reminder; then
+            if ! map.sh -s today.done.excuse && map.sh -s opt.feat.excuse_reminder; then
                 echo "Do excuse practice"
             fi
 
-            if ! map.sh -s done.improve && map.sh -s ps.off; then
+            if ! map.sh -s today.done.improve && map.sh -s ps.off; then
                 a '#b retrospective - off @tod'
             fi
         fi
@@ -314,7 +338,7 @@ function eve {
 
     echo
 
-    if $before_midnight && ! $is_visit; then
+    if $before_midnight && ! $is_visit && $is_online; then
         vared -p "Screen: " -c screen
         if [[ -n "$screen" ]]; then 
             local screen_min=$(hm $screen)
@@ -335,32 +359,32 @@ function eve {
             a "tv $tv_min"
         fi
 
-        if [[ "$(map.sh s.gym_ago)" -ge 4 ]] && ! map.sh -s done.gym && ! map.sh -s 's.sick' && ! $is_late; then
+        if [[ "$(map.sh streaks.gym)" -ge 4 ]] && ! map.sh -s today.done.gym && ! map.sh -s 's.sick' && ! $is_late; then
             leverage 'no_gym'
         fi
+
+        clear
     fi
 
     # auto track ------------------------------------------------- #
 
-    $before_midnight && (eve_track &)
+    $before_midnight && $is_online && (eve_track &)
 
     # display main ----------------------------------------------- #
 
-    clear
     ! $is_late && eve_extra "$tv_min"
 
     if $is_home; then
         ob eve
     else
-        obc eve -F home
+        obc -T eve -F home
     fi
 
     "$HOME/.dotfiles/scripts/lang/shell/battery.sh" 50
-    ob "p/auto/state eve act.md" | state_switch.sh
 
-    # flight mode ------------------------------------------------ #
+    # extra dnd ------------------------------------------------ #
 
-    if [[ ! " $@ " == *" -F "* ]] && ! $is_visit; then
+    if $skip_flight && ! $is_visit && ! map -s opt.reachable && is_home; then
         short phondo "flight mode"
         dnd 1
     fi
@@ -376,12 +400,13 @@ function eve {
 
     later
 
-    a '#done @routine detach'
+    a '#done @TASK @routine detach'
+    map.sh set 'today.done.detach' true
 }
 
 
 function bedtime {
-    map.sh set done.bedtime true
+    map.sh set today.done.bedtime true
     ( bedtime_extra & ) 2>/dev/null
 
     short -s focus sleep
@@ -443,7 +468,7 @@ function bedtime {
             printf "len zink : %s\n" "$zink_len"
         fi
     else
-        "$MY_SCRIPTS/secret/ssid_switch.sh" "$(short ssid)" bedtime
+        "$MY_SCRIPTS/secret/wiswi.sh" "$(ssid)" bedtime
     fi
 
     ob "state bedtime" | state_switch.sh

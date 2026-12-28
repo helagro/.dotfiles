@@ -1,6 +1,6 @@
 #!/bin/zsh
 
-source "$HOME/.dotfiles/.zshrc/first.sh"
+source "$HOME/.dotfiles/zshrc/first.sh"
 
 # =============================== NOTIFICATIONS ============================== #
 
@@ -13,15 +13,18 @@ fi
 
 # =============================== REQUIREMENTS =============================== #
 
-# Is at home
-loc --health &>/dev/null
-if [ $? -eq 0 ]; then
-    exit 1
-fi
+# If not stiff
+if ! "$MY_SCRIPTS/path/state/map.sh" -s s.stiff || map.sh -m act.current; then
+  # Is at home
+  loc --health &>/dev/null
+  if [ $? -eq 0 ]; then
+      exit 1
+  fi
 
-# Is doing some activity
-if ! "$MY_SCRIPTS/path/state/map.sh" -m -s act.current; then
-    exit 1
+  # Is doing some activity
+  if ! "$MY_SCRIPTS/path/state/map.sh" -m -s act.current; then
+      exit 1
+  fi
 fi
 
 # If is end message

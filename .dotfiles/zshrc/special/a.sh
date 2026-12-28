@@ -183,8 +183,7 @@ function a_ui {
         # Clear with reset
         if [[ $line == 'c' ]]; then
             # NOTE - must be first
-            local ash_track_amt=$((next_idx - $(map s | jq 'length')))
-            map -s done.boot || (nohup a.sh "$(day -1) ash $ash_track_amt" >/dev/null &)
+            map -s today.done.boot || (nohup a.sh "$(day -1) ash $next_idx" >/dev/null &)
 
             py clear
             my_clear

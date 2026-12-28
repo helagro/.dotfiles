@@ -9,6 +9,7 @@ export FZF_DEFAULT_OPTS="--ansi --no-sort --layout=reverse-list"
 export DOC="$HOME/Documents"
 export DEV="$HOME/Developer"
 export VAULT="$HOME/vault"
+export CLOUD="$HOME/Library/Mobile Documents/com~apple~CloudDocs"
 
 # ---------------------------- ZSH SETTINGS --------------------------- #
 
@@ -71,6 +72,75 @@ function cnt {
     echo $cnt
     echo -n $((cnt + 1)) >"$HOME/.dotfiles/tmp/cnt.txt"
 }
+
+
+function e {
+    local do_read=false
+    local do_list=false
+
+    while [[ $# -gt 0 ]]; do
+        case "$1" in
+            (-r | --read) 
+                do_read=true
+                shift ;;
+            (-l | --list) 
+                do_list=true
+                shift ;;
+            (*) break
+        esac
+    done
+
+    command -v e_checks &>/dev/null && { e_checks "$1" || return 1; }
+
+    if ! map.sh -s "today.done.e.${(j: :)@//.//}"; then
+        map.sh set "today.done.e.${(j: :)@//.//}" true
+        ! $do_read && ! $do_list && a "#done @e $*"
+    fi
+
+    if [ -d "$DEV/$1" ]; then
+        code "$DEV/$1"
+    elif [ -d "$DOC/$1" ]; then
+        code "$DOC/$1"
+    elif [ -d "$1" ]; then
+        code "$1"
+    elif [[ -e "$*" ]]; then
+        if $do_read; then
+            rat.sh "$*"
+        else
+            nvim "$*"
+        fi
+        return 0
+    elif ls $HOME/.dotfiles/**/$* 2>&1 >/dev/null; then
+        if $do_read; then
+            rat.sh $HOME/.dotfiles/**/$*
+        elif $do_list; then
+            ls $HOME/.dotfiles/**/$*
+        else
+            nvim $HOME/.dotfiles/**/$*
+        fi
+        return 0
+    else
+        gclone $1
+
+        if [ $? -eq 0 ]; then
+            code "$DEV/$1"
+        else
+            return 1
+        fi
+    fi
+
+    if [ $# -ge 2 ]; then
+        shift
+        e $*
+    fi
+}
+
+function e_completion {
+    _files -W $DEV
+    _files -W $DOC
+}
+
+compdef e_completion e
 
 
 function hm { 

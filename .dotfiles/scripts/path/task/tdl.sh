@@ -133,7 +133,7 @@ function main {
     else
         tasks=$(echo "$tasks" | add_line_nr)
         echo "$tasks" >"$HOME/.dotfiles/tmp/tdl.txt"
-        echo "\n$tasks" | $MY_SCRIPTS/lang/shell/utils/log.sh -sf tdl
+        echo "\n$tasks\n" | $MY_SCRIPTS/path/log.sh -stf tdl
         echo "$tasks" | colorize
     fi
 }

@@ -45,6 +45,7 @@ duti -s com.microsoft.VSCode .md all
 # =================================== OTHER ================================== #
 
 defaults write com.openai.chat NSRequiresAquaSystemAppearance -bool YES
+sudo ipconfig setverbose 1
 
 if ask "Install go"; then
     brew install go

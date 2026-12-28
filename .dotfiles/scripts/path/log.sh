@@ -3,7 +3,10 @@
 set -- $($HOME/.dotfiles/scripts/lang/shell/expand_args.sh "$@")
 
 do_output=false
+do_output_input=true
 do_stdin=false
+do_read=false
+include_timestamp=false
 file_name=""
 
 # ================================ PARSE INPUT =============================== #
@@ -14,13 +17,35 @@ while [[ $# -gt 0 ]]; do
         do_output=true
         shift 1
         ;;
+    -O | --output-input)
+        do_output=true
+        do_output_input=true
+        shift 1
+        ;;
     -s | --stdin)
         do_stdin=true
+        shift 1
+        ;;
+    -t | --timestamp)
+        include_timestamp=true
         shift 1
         ;;
     -f | --file)
         file_name="$2"
         shift 2
+        ;;
+    -r | --read)
+        do_read=true
+        shift 1
+        ;;
+    -R)
+        do_read=true
+        file_name="$2"
+        shift 2
+        ;;
+    -l | --list)
+        ls -1 "$HOME/.dotfiles/logs"
+        exit 0
         ;;
     -h | --help)
         printf 'Usage: log.sh [options...]  <log content>\n'
@@ -42,6 +67,11 @@ fi
 file_path="$HOME/.dotfiles/logs/$file_name.log"
 
 if [[ ! -e "$file_path" ]]; then
+    if $do_read; then
+        echo "File not found" >&2
+        exit 1
+    fi
+
     touch "$file_path"
 fi
 
@@ -57,17 +87,33 @@ fi
 
 # ================================ HANDLE LOG ================================ #
 
+timestamp=$(date -Iseconds)
+
 if $do_stdin; then
+    if $do_output && ! $do_output_input; then
+        printf "$timestamp - " | tee -a $file_path
+    else
+        printf "$timestamp - " >>$file_path
+    fi
+
     if $do_output; then
         cat | tee -a $file_path
     else
         cat >>$file_path
     fi
-else
-    new_content="$*"
+elif [[ -n "$*" ]]; then
+    if $include_timestamp; then
+        new_content="$timestamp - $*"
+    else
+        new_content="$*"
+    fi
 
     echo "$new_content" >>$file_path
     if $do_output; then
         echo "$new_content"
     fi
+fi
+
+if $do_read; then
+    bat --no-pager $file_path
 fi

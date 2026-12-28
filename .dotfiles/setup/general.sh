@@ -33,6 +33,6 @@ addIfMissing 'source "$ZSH/oh-my-zsh.sh"'
 
 # ----------------- ADDS MY ZSH CONFIGURATION ----------------- #
 
-addIfMissing 'source "$HOME/.dotfiles/.zshrc/router.sh"'
+addIfMissing 'source "$HOME/.dotfiles/zshrc/router.sh"'
 
 exec zsh
