@@ -178,7 +178,7 @@ function a_ui {
             continue
         fi
 
-        log_line "$line"
+        command -v log_line &>/dev/null && log_line "$line"
 
         # Clear with reset
         if [[ $line == 'c' ]]; then
@@ -189,7 +189,7 @@ function a_ui {
             my_clear
             fc -p
 
-            map -m set ash.offline_start 0 
+            map.sh -m set ash.offline_start 0 
             next_idx=0
             
             command -v reset_day &>/dev/null && reset_day
