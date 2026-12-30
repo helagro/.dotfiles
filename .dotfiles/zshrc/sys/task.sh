@@ -9,6 +9,7 @@ alias tdis='td s ; tdi'
 alias tdls='td s ; tdl'
 
 
+# Add a task or open the task entry UI
 function a {
     if [ -z "$*" ]; then  # If no arguments passed
         if [ -t 0 ]; then # If terminal
@@ -32,6 +33,7 @@ function a {
 }
 
 
+# Close Todoist tasks
 function tdc {
     is_online
     local is_online_exit_code=$?

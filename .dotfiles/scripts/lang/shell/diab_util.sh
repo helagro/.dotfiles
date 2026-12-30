@@ -22,7 +22,7 @@ protein_soy='`add Tpowder p21 c0.3`' # per scoop https://www.svensktkosttillskot
 
 # LIQUID
 
-chisa='`add Tchilli i22 c22`' # per 100ml - chilli sauce
+chisa='`add Tchilli i22 c22 p0.5`' # per 100ml - chilli sauce
 
 jam_T='`instant 14`' # per tablespoon
 
@@ -38,27 +38,27 @@ yoghurt='`add c3.7 p3.5`' # per 100 ml
 
 # fruit
 
-apple=25
-pear=28
+apple='`add c25 p0.5`'
+pear='`add c28 p0.6`'
 banana='`add c27 p1.3`' # per medium banana
 
 # misc
 
-bread_ling='`add c16.8 gluten100`' # per slice lingon grova
-bread_white='`add c16 gluten100`' # per slice white bread
+bread_ling='`add c16.8 gluten100 p3.2`' # per slice lingon grova
+bread_white='`add c16 gluten100 p2.9`' # per slice white bread
 
 berry_cream_g='`instant 20`' # per 100g
 
-beetroot_st=9.6 # per st (estimate)
+beetroot_st='`add c9.6 p1.6`' # per st (estimate)
 
-bolognese=6 # per 100g bolognese
+bolognese='`add c6 p8`' # per 100g bolognese
 
-chickeb=4.9 # per 100g 
-chicknugg=14 # per 100g
+chickeb='`add c4.9 p17`' # per 100g chicken kebab
+chicknugg='`add c14 p14`' # per 100g chicken nuggets
 
 crusts='`add c61 p8.5`' # per 100g crusts
 crust="$crusts\*amt0.145"
-carrot='`add c6 d-1`' # per medium carrot
+carrot='`add c6 d-1 p0.6`' # per medium carrot
 
 coki_duo='`instant 8.8`' # per duo cookie
 coki_mari='`instant 4.5`' # per duo cookie
@@ -68,8 +68,8 @@ coki_dream='`add i7`' # per dream cookie
 
 fish_frit='`add Tprocessed p15 c19`' # per deep fried fish (100g)
 
-flour_spellsift=68 # sifted spell flour per 1dl
-flour_spellfull=59 # full spell flour per 1dl
+flour_spellsift='`add c68 p11`' # sifted spell flour per 1dl
+flour_spellfull='`add c59 p12`' # full spell flour per 1dl
 
 honey_t='`add i6`' # per tea spoon
 
@@ -78,43 +78,43 @@ kvarg='`add p9.7 c4`' # per 100g
 lentil_green_c='`add c20 D-1 p9`' # per 100g
 lentil_green_pot="$lentil_green_c\*amt0.75" # per 100g
 
-lentil_red_dl=50 # per dl
+lentil_red_dl='`add c50 p20`' # per dl
 
-lupin_bean=9.4 # per 100g
-lupin_bean_dl=8.8 # per dl
+lupin_bean='`add c9.4 p14.8`' # per 100g
+lupin_bean_dl='`add c8.8 p13.9`' # per dl
 
 lussebulle_s='`add i20 c20`' # per lussebulle 
 
 meatball='`add c11 p12`' # per 100g
 
-mung='`add c42 D-1`' # per 100g uncooked pealed mungbeans
-mung_dl='`add c31 D-1`' # per 1dl uncooked (estimate) pealed mungbeans
+mung='`add c42 D-1 p24`' # per 100g uncooked pealed mungbeans
+mung_dl='`add c31 D-1 p17.7`' # per 1dl uncooked (estimate) pealed mungbeans
 
-nut_pecan=13.9 # per 100g
+nut_pecan='`add c13.9 p9.2`' # per 100g
 
-oat_dl=26 # per 1 dl oats uncooked
+oat_dl='`add c26 p5.1`' # per 1 dl oats uncooked
 onion_roast='`instant 40`' # per 100g
 
-pasta='`add c75 gluten100`' # per 100g uncooked
-pasta_c='`add c28 gluten37`' # per 100g cooked
+pasta='`add c75 gluten100 p13`' # per 100g uncooked
+pasta_c='`add c28 gluten37 p5.3`' # per 100g cooked
 
-pea=14 # per 100g uncooked
-pea_gray_dl=15 # per 1dl uncooked (estimate)
+pea='`add c14 p5.4`' # per 100g uncooked
+pea_gray_dl='`add c15 p6`' # per 1dl uncooked (estimate)
 
 # potato=19 # per 100g
-potatos='`add Tpotato c19`' # per 100g
+potatos='`add Tpotato c19 p2`' # per 100g
 potbull='`add Tpotato c10.7 d1`' # per potatisbulle
 potmash_p='`add Tpotato c40`'
-potmash='`add Tpotato c16`' # per 100g potato mash (esitmated)
+potmash='`add Tpotato c16 p1.9`' # per 100g potato mash (esitmated)
 
-rice=77 # per 100g uncooked
-rice_c=28 # per 100g cooked
-rice_dl=$(( rice * 0.85 ))
+rice='`add c77 p7`' # per 100g uncooked
+rice_c='`add c28 p2.7`' # per 100g cooked
+rice_dl='`add c65.5 p6`'
 
-rice_oat=55
-rice_oat_dl=$(( rice_oat * 0.9 ))
+rice_oat='`add c55 p12.5`'
+rice_oat_dl='`add c49.5 p11.3`'
 
-rice_cake_popcorn=7.2
+rice_cake_popcorn='`add c7.2 p0.8`'
 
 soy='$(e 17 ; a soy 1)' # per 100g
 
@@ -122,23 +122,25 @@ veggi='`add c4.5 D-2`' # per 100g - vegetables
 
 # meals ---------------------------------------------------------------------- #
 
-pancake_s=8 # per pancake
-mango_pie=30 # per 100 g
+pancake_s='`add c8 p2`' # per pancake
+mango_pie='`add c30 p2.5`' # per 100 g
 
 oatmeal="$oat_dl + $milk*4 + $jam_T*1.5" # per meal
-granola_p=60 # per meal
+granola_p='`add c60 p10`' # per meal
 
-soup_pea_yellow=15 # per 100g
+soup_pea_yellow='`add c15 p6`' # per 100g
 
 # =================================== FUNCTIONS =================================== #
 
 alias e='printf'
 alias inc_delay='map.sh -m inc diab.delay'
 
+# Add a task via a.sh in the background
 function a {
   ( a.sh "$*" & )
 }
 
+# Total food macros and record protein, delay, gluten and insulin effects
 function add {
     while [[ $# -gt 0 ]]; do
         if [[ $1 == 'amt'* ]]; then

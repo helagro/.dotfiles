@@ -1,4 +1,5 @@
-source "$HOME/zshrc"
+source "$HOME/.zshrc" || exit 1
+setopt pipe_fail
 
 function main {
     echo "\n\n ========================== RUNNING daily.sh ==========================\n"

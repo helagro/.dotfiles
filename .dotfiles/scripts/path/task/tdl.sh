@@ -99,7 +99,11 @@ function main {
             filter="^a\Z" # Matches nothing
         fi
 
-        if ! ping -c1 -t1 "$LOCAL_SERVER_IP" &>/dev/null; then
+        # -t is timeout on macOS but TTL on Linux; Linux timeout is -W (seconds)
+        local ping_timeout='-W1'
+        [[ $(uname) == 'Darwin' ]] && ping_timeout='-t1'
+
+        if ! ping -c1 $ping_timeout "$LOCAL_SERVER_IP" &>/dev/null; then
             filter+="|@p"
         fi
 
@@ -115,7 +119,11 @@ function main {
             filter+="|@wake"
         fi
     
-        if ! ping -c1 -W0.5 1.1.1.1 >/dev/null 2>&1; then
+        # -W is milliseconds on macOS, seconds on Linux
+        local ping_wait='-W0.5'
+        [[ $(uname) == 'Darwin' ]] && ping_wait='-W500'
+
+        if ! ping -c1 $ping_wait 1.1.1.1 >/dev/null 2>&1; then
             filter+="|@wifi"
         fi
     fi
@@ -140,6 +148,7 @@ function main {
 
 # ============================= HELPER FUNCTIONS ============================= #
 
+# Fetch tasks via todoist CLI, or tl.sh fallback
 function m_td_get {
     if ! $json && command -v todoist &>/dev/null; then
         todoist --indent list --filter "$1"

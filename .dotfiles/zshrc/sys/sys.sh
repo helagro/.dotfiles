@@ -24,6 +24,7 @@ function has_headphones {
 }
 
 
+# Read piped lines aloud one at a time
 function blind {
     local input=$(cat)
     local lines=("${(@f)input}")   # split on newlines
@@ -51,6 +52,7 @@ function blind {
 }
 
 
+# Git-add a vault note
 function addo {
     pushd $VAULT > /dev/null
     git add "$1.md"
@@ -58,6 +60,7 @@ function addo {
 }
 
 
+# Edit the activity table in config, optionally deploying
 function ect {
     pushd $DEV/config > /dev/null
     vd public/server-app/act.tsv
@@ -67,6 +70,10 @@ function ect {
 
 
 function dnd {
+    if [[ $(uname) != 'Darwin' ]]; then
+        return 1
+    fi
+
     local mode do_phone=false do_wifi=false
     local was_on=$(map misc.is_dnd_on)
 
@@ -81,6 +88,7 @@ function dnd {
             shift 1
             ;;
         -f | --focus)
+            if [[ $# -lt 2 ]]; then echo "Missing argument for $1" >&2; return 1; fi
             short -s focus "$2"
             sleep 2
             shift 2

@@ -32,6 +32,7 @@ SAVEHIST=20000
 
 # =================================== STATE ================================== #
 
+# Check that all named states are true
 function s_and {
     while [[ $# -gt 0 ]]; do
         if [[ $1 == *.* ]]; then 
@@ -44,6 +45,7 @@ function s_and {
     done
 }
 
+# Check that any named state is true
 function s_or {
     while [[ $# -gt 0 ]]; do
         if [[ $1 == *.* ]]; then
@@ -60,6 +62,7 @@ function s_or {
 
 alias loccb="loc p chill && sleep 0.3 && loc dev eve lvl 15"
 
+# Set the darkish local lighting preset
 function locdb {
     loc p darkish
     sleep 0.3
@@ -73,6 +76,7 @@ function locdb {
     fi
 }
 
+# Send a request to the local server
 function loc {
     local do_new_line=true
     local do_silent=false
@@ -96,6 +100,7 @@ function loc {
             shift 1
             ;;
         -t | --timeout)
+            if [[ $# -lt 2 ]]; then echo "Missing argument for $1" >&2; return 1; fi
             timeout="$2"
             shift 2
             ;;
@@ -158,16 +163,26 @@ function clear_if_newday {
     fi
 }
 
+# Show a function definition
 function fun {
     {
         printf '# '
         whence -v "$@"
         functions "$@"
-    } | bat -l zsh -p --color=always --style=plain --paging=never
+    } | rat.sh -l zsh -p --color=always --style=plain --paging=never
+}
+
+function ping_once {
+    # -t is timeout on macOS but TTL on Linux; Linux timeout is -W (seconds)
+    if [[ $(uname) == 'Darwin' ]]; then
+        ping -c1 -t1 "$1" &>/dev/null
+    else
+        ping -c1 -W1 "$1" &>/dev/null
+    fi
 }
 
 function is_online {
-    is_home --not-offline || ping -c1 -t1 8.8.8.8 &>/dev/null
+    is_home --not-offline || ping_once 8.8.8.8
 }
 
 function day {
@@ -176,10 +191,14 @@ function day {
         return
     fi
 
-    if [[ "$1" == *-* ]]; then
-        date -v"$1"d +"%Y-%m-%d"
+    if [[ $(uname) == 'Darwin' ]]; then
+        if [[ "$1" == *-* ]]; then
+            date -v"$1"d +"%Y-%m-%d"
+        else
+            date -v+"$1"d +"%Y-%m-%d"
+        fi
     else
-        date -v+"$1"d +"%Y-%m-%d"
+        date -d "$1 days" +"%Y-%m-%d"
     fi
 }
 

@@ -33,11 +33,13 @@ function beep {
     (sox -v $vol "/System/Library/Sounds/$sound.aiff" -d >/dev/null 2>&1 & )
 }
 
+# Show the app list and reinstall note
 function reinstall {
     cd "$MY_SCRIPTS/lang/shell" && ./list_app.sh
     ob reinstall
 }
 
+# Open the look_away config for editing
 function breake {
     local config_path=$(look_away --config-path)
     if [ -z "$config_path" ]; then
@@ -47,6 +49,7 @@ function breake {
     vi "$config_path"
 }
 
+# Run the going-to-lecture routine
 function lect {
     [[ $* != *'-T'* ]] && theme 0
     [[ $* != *'-M'* ]] && osascript -e 'set volume with output muted'
@@ -78,6 +81,7 @@ function theme {
     fi
 }
 
+# Clear the screen
 function on_tab {
     clr
 }
@@ -132,6 +136,7 @@ function short {
     fi
 }
 
+# Toggle screen inversion
 function inv {
     if [[ $1 == "1" ]]; then
         1="on"
@@ -155,105 +160,4 @@ function info {
 
 alias timer="short -s timer"
 
-function sw {
-    # Initialise variables
-    local just_output=false
-    
-    local time=""
-    local trackable=false
-    local activity=""
-    local is_important=false
-
-    # Parse options
-    while [[ $# -gt 0 ]]; do
-        case "$1" in
-        -j | --just-output)
-            just_output=true
-            shift
-            ;;
-        -i | --important)
-            is_important=true
-            shift
-            ;;
-        -a | --activity)
-            activity=$2
-            shift 2
-            ;;
-        *)
-            break
-            ;;
-        esac
-    done
-
-    local trackActivity=$activity
-
-    [[ -n $1 ]] && time=$1
-    [[ $activity =~ "medd|mindwork|main|msys" ]] && trackable=true
-
-    if [[ $activity == *"decomp"* ]] && map.sh -s 'opt.track_decomp'; then
-        trackActivity="decomp"
-        trackable=true
-    fi
-
-    # handle pre-timer setup ----------------------------------------------------- #
-
-    if $trackable; then
-        echo "[TRACKING $trackActivity]" | to_color.sh magenta   
-    fi
-
-    # run stopwatch -------------------------------------------------------------- #
-
-    local start_time=$(date +%s)
-    if $just_output; then
-        command -v 'caffeinate' >/dev/null && caffeinate -disu -i $DOC/stopwatch/main $time 1>&2
-    else
-        command -v 'caffeinate' >/dev/null && caffeinate -disu -i $DOC/stopwatch/main $time
-    fi
-
-    # handle timer ending --------------------------------------------------- #
-
-    if [[ $? -ne 2 ]] && ! $just_output; then
-        if $is_important; then
-            timer 0
-        else
-            asciiquarium
-        fi
-    fi
-
-    # Calculate time
-    local end_time=$(date +%s)
-
-    local delta=$(( end_time - start_time ))
-    local min=$(( delta / 60 ))
-    local sec=$(( delta % 60 ))
-
-    # add one extra minute with probability sec/60
-    if (( RANDOM < sec * 32768 / 60 )); then
-        (( min++ ))
-    fi
-
-    # handle result -------------------------------------------------------------- #
-
-    if $just_output; then
-        echo -n "$min"
-    elif $trackable; then
-
-        if [ "$min" -eq 0 ]; then
-            echo "(Not tracking because time was less than 1 minute)"
-        else
-            # Track time
-            if is_online; then
-                local track_cmd="$trackActivity $min #u"
-            else
-                local track_cmd="$(day) $trackActivity $min #u"
-            fi
-
-            printf '%s - ' $(date +%H:%M) | to_color.sh blue
-            echo "$track_cmd" | to_color.sh magenta
-            a "$track_cmd"
-            map.sh inc "s.$trackActivity" $min
-        fi
-    else
-        echo "$(date +%H:%M)" | to_color.sh blue
-    fi
-}
+# sw moved to zshrc/sys/activity.sh (portable, with Linux fallback)

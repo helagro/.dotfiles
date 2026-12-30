@@ -4,17 +4,18 @@
 $is_special_tab && [[ "$PWD" == "$HOME/.dotfiles/config/tabs/work" ]] && is_work_tab=true || is_work_tab=false
 
 source "$HOME/.dotfiles/zshrc/first.sh"
-export PATH="$HOME/.dotfiles/scripts/path:$(printf "%s:" "$HOME/.dotfiles/scripts/path"/*/):$PATH"
+path=("$HOME/.dotfiles/scripts/path" "$HOME/.dotfiles/scripts/path"/*(/N) $path)
+typeset -U path
 
 # ========================== SECRETS ========================= #
 
-if ls "$HOME/.dotfiles/zshrc/secret" | grep ".sh" 2>&1 >/dev/null; then
-    for file in "$HOME/.dotfiles/zshrc/secret/always_sourced/"*.sh; do
+if [[ -d "$HOME/.dotfiles/zshrc/secret" ]]; then
+    for file in "$HOME/.dotfiles/zshrc/secret/always_sourced/"*.sh(N); do
         [ -f "$file" ] && source "$file"
     done
 
     if ! $is_work_tab; then 
-        for file in "$HOME/.dotfiles/zshrc/secret/sys/"*.sh; do
+        for file in "$HOME/.dotfiles/zshrc/secret/sys/"*.sh(N); do
             [ -f "$file" ] && source "$file"
         done
     fi
@@ -52,7 +53,7 @@ red_mode 0 0
 if $is_work_tab; then
     cd "$HOME"
 else
-    for file in "$HOME/.dotfiles/zshrc/sys/"*.sh; do
+    for file in "$HOME/.dotfiles/zshrc/sys/"*.sh(N); do
         [ -f "$file" ] && source "$file"
     done
 fi
@@ -61,19 +62,25 @@ fi
 
 if [ "$(uname)" = "Darwin" ]; then
 
-    if [[ -f "$(brew --prefix)/share/zsh-autosuggestions/zsh-autosuggestions.zsh" ]] && ! $is_work_tab ; then
-        source "$(brew --prefix)/share/zsh-autosuggestions/zsh-autosuggestions.zsh"
-    fi
+    if command -v brew >/dev/null 2>&1; then
+        brew_prefix=$(brew --prefix)
 
-    if [[ -f "$(brew --prefix)/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh" ]]; then
-        source "$(brew --prefix)/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh"
+        if [[ -f "$brew_prefix/share/zsh-autosuggestions/zsh-autosuggestions.zsh" ]] && ! $is_work_tab ; then
+            source "$brew_prefix/share/zsh-autosuggestions/zsh-autosuggestions.zsh"
+        fi
+
+        if [[ -f "$brew_prefix/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh" ]]; then
+            source "$brew_prefix/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh"
+        fi
+
+        unset brew_prefix
     fi
 
     source "$HOME/.dotfiles/zshrc/platforms/macOS.sh"
 
 elif [ "$(uname)" = "Linux" ]; then
     source "$HOME/.dotfiles/zshrc/platforms/linux.sh"
-    source "$HOME/.dotfiles/zshrc/secret/linux.sh"
+    [[ -f "$HOME/.dotfiles/zshrc/secret/platforms/linux.sh" ]] && source "$HOME/.dotfiles/zshrc/secret/platforms/linux.sh"
 fi
 
 # ========================== COMPLEX SPECIAL TABS ========================= #

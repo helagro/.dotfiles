@@ -47,6 +47,11 @@ fi
 
 # ============================== DISPLAY ============================= #
 
+if ! command -v shortcuts &>/dev/null; then
+    echo "ERR: shortcuts command not found (macOS only)" >&2
+    return 1
+fi
+
 cal=$(echo tod | shortcuts run day --output-type public.plain-text)
 
 if ! echo $cal | grep -Fq "full_detach"; then

@@ -84,7 +84,7 @@ function handle_activity_presets {
     elif [[ $activity_project == '.walk' ]]; then
         activity_project='exor'
         activity_name='walk'
-        ask 'cort 2.5?' yellow && a 'cort 2.5 #u'
+        ask 'cort 2.5?' yellow && a 'cort 2.5'
 
     # project mixed --------------------------------------------------------------- #
 
@@ -101,6 +101,11 @@ function handle_activity_presets {
 
       # obc -F ACT 'travel'
 
+    elif [[ $activity_project == '.read' ]]; then
+        activity_project='mixed'
+        [[ -z $activity_name ]] && activity_name='read'
+        echo 'Floss' | to_color.sh cyan
+
     # calls and returns ---------------------------------------------------------- #
 
     elif [[ $activity_project == '.exor' ]]; then
@@ -114,9 +119,9 @@ function handle_activity_presets {
     elif [[ $activity_project == '.eat' ]]; then
         eat --from-act -m "$activity_name"
         return 1
+    else
+        echo 'Invalid variable' | to_color.sh red >&2
     fi
-
-    echo 'Invalid variable' | to_color.sh red >&2
 }
 
 # ==================== ACTIVITY FUNCTIONS ==================== #

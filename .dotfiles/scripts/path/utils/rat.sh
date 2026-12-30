@@ -1,11 +1,12 @@
 #!/bin/zsh
 
+# cat fallback that strips bat-style flags
 function my_cat {
     set -- $("$HOME/.dotfiles/scripts/lang/shell/expand_args.sh" $*)
 
     while [[ $# -gt 0 ]]; do
         case "$1" in
-        -p | -P | -- | --color=always)
+        -p | -P | -- | --color=always | --style=* | --paging=* | --theme=* | --no-pager)
             shift 
             ;;
         -l | --file-name)

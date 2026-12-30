@@ -1,3 +1,4 @@
+# Find by path pattern, skipping node_modules and _ARCHIVE
 function m_find {
     find $1 -not \( -path "*node_modules*" -prune -o -path "*_ARCHIVE*" -prune \) -ipath "$2" 2>/dev/null
 }

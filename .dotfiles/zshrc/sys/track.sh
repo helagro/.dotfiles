@@ -6,6 +6,7 @@ alias is_mw='is main $(date +%u) | st sum | hm'
 alias is=is.sh
 
 
+# Update and show the decomp total
 function is_d {
     local value=$(is decomp 1)
 
@@ -85,12 +86,17 @@ function plot {
 
 function to_days {
     cat | jq -r 'to_entries | map("\(.key) \(.value)") | .[]' | while read the_date value; do
-        weekday=$(date -j -f "%Y-%m-%d" $the_date +"%a")
+        if [[ $(uname) == 'Darwin' ]]; then
+            weekday=$(date -j -f "%Y-%m-%d" $the_date +"%a")
+        else
+            weekday=$(date -d "$the_date" +"%a")
+        fi
         echo "{\"$weekday\": $value}"
     done | jq -s 'add' | rat.sh -pl json
 }
 
 
+# Print tracked attributes matching a pattern
 function isl {
     is plainlist $2 | grep $1 | while read attribute; do
         printf "$attribute "

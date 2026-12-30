@@ -31,6 +31,7 @@ while [[ $# -gt 0 ]]; do
         shift 1
         ;;
     -f | --file)
+        if [[ $# -lt 2 ]]; then echo "Missing argument for $1" >&2; exit 1; fi
         file_name="$2"
         shift 2
         ;;
@@ -40,6 +41,7 @@ while [[ $# -gt 0 ]]; do
         ;;
     -R)
         do_read=true
+        if [[ $# -lt 2 ]]; then echo "Missing argument for $1" >&2; exit 1; fi
         file_name="$2"
         shift 2
         ;;
@@ -115,5 +117,5 @@ elif [[ -n "$*" ]]; then
 fi
 
 if $do_read; then
-    bat --no-pager $file_path
+    rat.sh --no-pager $file_path
 fi

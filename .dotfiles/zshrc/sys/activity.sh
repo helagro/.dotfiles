@@ -50,10 +50,12 @@ function act {
     while [[ $# -gt 0 ]]; do
         case "$1" in
         -n | --name)
+            if [[ $# -lt 2 ]]; then echo "Missing argument for $1" >&2; return 1; fi
             activity_name="$2"
             shift 2
             ;;
         -d | --duration)
+            if [[ $# -lt 2 ]]; then echo "Missing argument for $1" >&2; return 1; fi
             activity_max_duration="$2:00"
             activity_duration_overridden=true
             shift 2
@@ -146,13 +148,13 @@ function act {
         if [[ -n $activity_name && $(map.sh -m act.current) =~ 'non-activity|exor' ]]; then
             ask "Override tracking $(map.sh -m act.current)?" yellow || do_live_tracking=false
         fi
-        $do_live_tracking && tgs "$activity_project" "$activity_name"
+        $do_live_tracking && { tgs "$activity_project" "$activity_name" || do_live_tracking=false; }
 
         # local app
         if $do_local && in_window.sh 7:00 $(map.sh routine.full_detach 21:30); then
             local start_param="?blocking=$($should_block && echo 1 || echo 0)"
 
-            if map.sh -s s.headache || map.sh -s s.eye || map.sh -s s.stiff; then
+            if s_or head eye stiff; then
                 start_param="$start_param&alert_frequency=17"
             fi
 
@@ -203,7 +205,7 @@ function act {
 
     # stop activity -------------------------------------------------------------- #
 
-    map.sh -m set act.current null
+    $do_live_tracking && map.sh -m set act.current null
 
     if $online; then
         (
@@ -226,6 +228,7 @@ function act {
 }
 
 
+# Run or log a workout and track its duration
 function exor {
     local workout_time=$(date +"%Y-%m-%d %H:%M")
 
@@ -261,17 +264,17 @@ function exor {
         
         # Track workout for times
         if in_window.sh 18:00 23:50; then
-            a "gym_eve 1 #u"
+            a "gym_eve 1"
         elif in_window.sh 4:00 12:00; then
-            a "gym_dawn 1 #u"
+            a "gym_dawn 1"
         fi
 
         # Track cardio
         if $is_cardio; then
             if $is_recent_workout; then
-                a "cardio 1 #u"
+                a "cardio 1"
             else
-                a "$workout_time t cardio #u"
+                a "$workout_time t cardio"
             fi
 
             echo "[tracked cardio]" | to_color.sh blue
@@ -330,14 +333,14 @@ function exor {
                 local decomp
                 vared -p "Decompress minutes: " -c decomp
                 if [[ -n $decomp && $decomp -gt 0 ]]; then
-                    a "decomp $decomp #u"
+                    a "decomp $decomp"
                 fi
             fi
 
             local main
             vared -p "Main minutes: " -c main
             if [[ -n $main && $main -gt 0 ]]; then
-                a "main $main #u"
+                a "main $main"
             fi
         fi
 
@@ -369,22 +372,23 @@ function exor {
     if $is_recent_workout; then
         a "c gym"
         a "#xord $type ; $duration"
-        a "workouts_min $duration ; workouts 1 #u"
+        a "workouts_min $duration ; workouts 1"
         map.sh set today.done.gym true
 
         # Track leg day
         if [[ "$type" == *"leg"* && $duration -ge 20 ]]; then
-            a 't leg_day #u'
+            a 't leg_day'
             map.sh set s.leg_day true
         fi
     else
         a "$workout_time c gym"
-        a "$workout_time #u #xord $type ; $duration"
-        a "$workout_time workouts_min $duration ; workouts 1 #u"
+        a "$workout_time #xord $type ; $duration"
+        a "$workout_time workouts_min $duration ; workouts 1"
     fi
 }
 
 
+# Guided progressive muscle relaxation sequence
 function pmr {
     local messages=("Feet" "Calves" "Thighs" "Torso" "Back" "Hands" "Biceps" "Triceps" "Shoulders & Neck" "Face")
 
@@ -400,11 +404,12 @@ function pmr {
     done
 
     print -n "\e[?25h"
-    a 'mindwork 2 #u'
+    a 'mindwork 2'
     map.sh inc stat.pmr 1
 }
 
 
+# Start Toggl tracking for a project
 function tgs {
     local project_name=$1
 
@@ -427,5 +432,172 @@ function tgs {
     else
         echo "Project not found" | to_color.sh red 1>&2
         return 1
+    fi
+}
+
+
+# Moved from platforms/macOS.sh so act works on Linux too; see fallback inside.
+# Stopwatch timer that can track activity minutes
+function sw {
+    # Initialise variables
+    local just_output=false
+    
+    local time=""
+    local trackable=false
+    local activity=""
+    local is_important=false
+
+    # Parse options
+    while [[ $# -gt 0 ]]; do
+        case "$1" in
+        -j | --just-output)
+            just_output=true
+            shift
+            ;;
+        -i | --important)
+            is_important=true
+            shift
+            ;;
+        -a | --activity)
+            if [[ $# -lt 2 ]]; then echo "Missing argument for $1" >&2; return 1; fi
+            activity=$2
+            shift 2
+            ;;
+        *)
+            break
+            ;;
+        esac
+    done
+
+    local trackActivity=$activity
+
+    [[ -n $1 ]] && time=$1
+    [[ $activity =~ "medd|mindwork|main|msys|process" ]] && trackable=true
+
+    if [[ $activity == *"decomp"* ]] && map.sh -s 'opt.track_decomp'; then
+        trackActivity="decomp"
+        trackable=true
+    fi
+
+    # handle pre-timer setup ----------------------------------------------------- #
+
+    if $trackable; then
+        echo "[TRACKING $trackActivity]" | to_color.sh magenta   
+    fi
+
+    # run stopwatch -------------------------------------------------------------- #
+
+    local start_time=$(date +%s)
+    local sw_status=0
+    if [[ $(uname) == 'Darwin' && -x $DOC/stopwatch/main ]]; then
+        if $just_output; then
+            if command -v 'caffeinate' >/dev/null; then
+                caffeinate -disu -i $DOC/stopwatch/main $time 1>&2
+            else
+                $DOC/stopwatch/main $time 1>&2
+            fi
+        else
+            if command -v 'caffeinate' >/dev/null; then
+                caffeinate -disu -i $DOC/stopwatch/main $time
+            else
+                $DOC/stopwatch/main $time
+            fi
+        fi
+        sw_status=$?
+    else
+        # Portable fallback stopwatch (e.g. Linux, where $DOC/stopwatch/main
+        # is a macOS binary): count up in zsh until $time (MM:SS) is reached
+        # or Enter/q/Ctrl-C. Display goes to stderr if just_output, so stdout
+        # stays clean for the minute count.
+        local limit=0
+        if [[ $time == *:* ]]; then
+            local -a parts=(${(s.:.)time})
+            if [[ ${#parts} -eq 3 ]]; then
+                limit=$(( parts[1] * 3600 + parts[2] * 60 + parts[3] ))
+            else
+                limit=$(( parts[1] * 60 + parts[2] ))
+            fi
+        elif [[ -n $time ]]; then
+            limit=$(( time * 60 ))
+        fi
+
+        setopt localoptions localtraps
+        local sw_interrupted=false
+        trap 'sw_interrupted=true' INT
+
+        local elapsed=0 key=''
+        while true; do
+            if $just_output; then
+                printf '\r%02d:%02d' $(( elapsed / 60 )) $(( elapsed % 60 )) >&2
+            else
+                printf '\r%02d:%02d' $(( elapsed / 60 )) $(( elapsed % 60 ))
+            fi
+
+            [[ $limit -gt 0 && $elapsed -ge $limit ]] && break
+            $sw_interrupted && break
+
+            if [[ -t 0 ]]; then
+                key=''
+                read -k 1 -t 1 key 2>/dev/null
+                [[ $key == $'\n' || $key == $'\r' || $key == 'q' ]] && break
+            else
+                sleep 1
+            fi
+
+            elapsed=$(( $(date +%s) - start_time ))
+        done
+
+        if $just_output; then
+            printf '\n' >&2
+        else
+            printf '\n'
+        fi
+    fi
+
+    # handle timer ending --------------------------------------------------- #
+
+    if [[ $sw_status -ne 2 ]] && ! $just_output; then
+        if $is_important; then
+            timer 0
+        elif command -v asciiquarium >/dev/null; then
+            asciiquarium
+        fi
+    fi
+
+    # Calculate time
+    local end_time=$(date +%s)
+
+    local delta=$(( end_time - start_time ))
+    local min=$(( delta / 60 ))
+    local sec=$(( delta % 60 ))
+
+    # add one extra minute with probability sec/60
+    if (( RANDOM < sec * 32768 / 60 )); then
+        (( min++ ))
+    fi
+
+    # handle result -------------------------------------------------------------- #
+
+    if $just_output; then
+        echo -n "$min"
+    elif $trackable; then
+
+        if [ "$min" -eq 0 ]; then
+            echo "(Not tracking because time was less than 1 minute)"
+        else
+            # Track time
+            if is_online; then
+                local track_cmd="$trackActivity $min"
+            else
+                local track_cmd="$(day) $trackActivity $min"
+            fi
+
+            printf '%s - ' $(date +%H:%M) | to_color.sh blue
+            echo "$track_cmd" | to_color.sh magenta
+            a "$track_cmd"
+            map.sh inc "s.$trackActivity" $min
+        fi
+    else
+        echo "$(date +%H:%M)" | to_color.sh blue
     fi
 }

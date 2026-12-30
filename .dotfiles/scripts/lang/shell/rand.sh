@@ -6,6 +6,7 @@ output=""
 while [[ $# -gt 0 ]]; do
     case "$1" in
     -o | --output)
+        if [[ $# -lt 2 ]]; then echo "Missing argument for $1" >&2; exit 1; fi
         output="$2"
         shift 2
         ;;

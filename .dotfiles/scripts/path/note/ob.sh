@@ -23,6 +23,7 @@ note_path="$*"
 
 if [[ "$1" == "-e" ]]; then
     shift
+    # Open existing note in vi, fail if missing
     function action {
         if [ -e "$1" ]; then
             echo "Found \"$1\""
@@ -33,6 +34,7 @@ if [[ "$1" == "-e" ]]; then
         fi
     }
 else
+    # Print note contents, refusing _SRC/_RES paths
     function action {
         [[ $1 =~ '_SRC|_RES' ]] && exit 1
 

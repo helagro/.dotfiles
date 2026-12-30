@@ -1,7 +1,7 @@
 #!/bin/zsh
 
 function sleeper {
-    obc sleeper "$@" | state_switch.sh | grep -v "^$" | bat -p -l markdown
+    obc sleeper "$@" | state_switch.sh | grep -v "^$" | rat.sh -p -l markdown
 }
 
 
@@ -38,7 +38,8 @@ function do_now {
         return 1
     fi
 
-    local content=$(cat "$file_name")
+    local content
+    content=$(cat "$file_name")
 
     if [[ $? -eq 0 ]]; then
         if $do_add; then
@@ -59,6 +60,7 @@ function do_now {
 }
 
 
+# Print a vault note with checklist filtering
 function obc {
     local lang="markdown"
     local filter_args=()
@@ -70,6 +72,7 @@ function obc {
             shift
             ;;
         -f | -F)
+            if [[ $# -lt 2 ]]; then echo "Missing argument for $1" >&2; return 1; fi
             filter_args+=("$1" "$2")
             shift 2
             ;;
@@ -98,6 +101,7 @@ function dale {
 }
 
 
+# Print a vault note via ob.sh
 function ob {
     ob.sh "$@"
 }

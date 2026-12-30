@@ -1,11 +1,13 @@
 #!/bin/zsh
 
+# Calculate and log an insulin dose
 function diab {
     local amount_input meal
 
     while [[ $# -gt 0 ]]; do
         case "$1" in
         --fill)
+            if [[ $# -lt 2 ]]; then echo "Missing argument for $1" >&2; return 1; fi
             amount_input="$2"
             shift 2
             ;;
@@ -118,6 +120,7 @@ function diab {
 }
 
 
+# Show time since insulin and meal, and diabetes state
 function insu {
     # Print previous info
     local time_since_insulin=$(time_diff.sh $(map.sh diab.insulin_time) $(date +%H:%M))

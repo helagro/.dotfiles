@@ -9,6 +9,7 @@ florinef="get florinef in 122 days"
 reboot='`sudo shutdown -r now` #b'
 eat='`eat` #b @mv'
 exor='`exor` #b @mv @tod'
+clean="[[clean]] - _${chore_reminder}_ #b @mv @home"
 
 # Run
 rb="@run #other :b"
@@ -60,6 +61,7 @@ function remind_eat {
 
 # manually executed ------------------------------------------------------------ #
 
+# Format an hourly reminder entry
 function hr {
     local hour="$1"
     local dest="$2"
@@ -73,6 +75,7 @@ function hr {
     echo "#hour $hour ; + :$dest $message"
 }
 
+# Format an hourly reminder entry for b
 function hrb {
     hr "$1" b
 }
@@ -81,6 +84,7 @@ function tv {
     echo "#b \`tv $1 &<wbr>& echo\` @p @tod"
 }
 
+# Clear previous terminal lines
 function dk {
     local lines=$1
     [[ -z $lines ]] && lines=1
@@ -90,10 +94,12 @@ function dk {
 
 alias pyg="py get --"
 
+# Speak the queued item count
 function len {
     my_speak $(py len)
 }
 
+# Speak a queued item
 function p {
     my_speak $(py get -- -1p)
 }

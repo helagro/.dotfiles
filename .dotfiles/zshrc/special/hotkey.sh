@@ -11,6 +11,7 @@ function on_tab {
 }
 
 
+# Play media or local audio
 function p {
     local do_local=false
     if [[ $1 == 'lc' || $1 == 'loc' ]]; then

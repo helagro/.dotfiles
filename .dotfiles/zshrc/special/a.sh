@@ -215,6 +215,7 @@ function a_ui {
         # Raw input
         elif [[ $line == 'r' ]]; then
             line="$(cat)"
+            local raw_input=1
         # Run
         elif [[ $line == 'R '* ]]; then
             command=$(echo "$line" | sed -E 's/R[[:space:]]+//g')
@@ -257,7 +258,12 @@ function a_ui {
 
         # run -------------------------------------------------------- #
 
-        expand_item "$line" expanded_line
+        if [[ $raw_input == 1 ]]; then
+            expanded_line="$line"
+        else
+            expand_item "$line" expanded_line
+        fi
+
         if [[ $_silent != 0 || $line == " "* ]]; then
             expanded_line="$expanded_line @p"
         fi
@@ -481,6 +487,7 @@ function divide {
     } >&3
 }
 
+# Toggle history display mode
 function hist {
     if [[ $1 == '1' ]] || [[ -z $1 && $_hist == 0 ]]; then
         _hist=1

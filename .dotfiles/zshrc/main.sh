@@ -45,6 +45,7 @@ function ask {
     [[ "$response" =~ ^[Yy]$ ]]
 }
 
+# Calculator via qalc
 function c {
     if [[ -n $* ]]; then
         qalc -t "$*"
@@ -63,17 +64,31 @@ function clr {
 
 # Counter function, used by other things
 function cnt {
-    if [[ -e "$HOME/.dotfiles/tmp/cnt.txt" ]]; then
-        local cnt=$(cat "$HOME/.dotfiles/tmp/cnt.txt")
+    local cnt_file="$HOME/.dotfiles/tmp/cnt.txt"
+    local lock_dir="$HOME/.dotfiles/tmp/cnt.lock"
+    local tries=0
+
+    while ! mkdir "$lock_dir" 2>/dev/null; do
+        ((tries += 1))
+        [[ $tries -ge 500 ]] && break
+        sleep 0.01
+    done
+
+    if [[ -e "$cnt_file" ]]; then
+        local cnt=$(cat "$cnt_file")
     else
         local cnt=0
     fi
+    [[ $cnt == <-> ]] || cnt=0
 
     echo $cnt
-    echo -n $((cnt + 1)) >"$HOME/.dotfiles/tmp/cnt.txt"
+    echo -n $((cnt + 1)) >"$cnt_file"
+
+    rmdir "$lock_dir" 2>/dev/null
 }
 
 
+# Open a project, file or dotfile, cloning from GitHub if needed
 function e {
     local do_read=false
     local do_list=false
@@ -90,7 +105,7 @@ function e {
         esac
     done
 
-    command -v e_checks &>/dev/null && { e_checks "$1" || return 1; }
+    ! $do_read && command -v e_checks &>/dev/null && { e_checks "$1" || return 1; }
 
     if ! map.sh -s "today.done.e.${(j: :)@//.//}"; then
         map.sh set "today.done.e.${(j: :)@//.//}" true
@@ -131,7 +146,10 @@ function e {
 
     if [ $# -ge 2 ]; then
         shift
-        e $*
+        local e_flags=()
+        $do_read && e_flags+=(-r)
+        $do_list && e_flags+=(-l)
+        e $e_flags "$@"
     fi
 }
 
@@ -143,6 +161,7 @@ function e_completion {
 compdef e_completion e
 
 
+# Convert a duration to minutes
 function hm { 
     is_output=$(python3 $MY_SCRIPTS/lang/python/hm.py "$@")
     echo "$is_output" | rat.sh -pPl "json"
@@ -163,11 +182,13 @@ function pass {
         shift
     fi
 
-    local passw=$(op item get "$@" --reveal --fields password)
-    echo $passw
+    local passw
+    passw=$(op item get "$@" --reveal --fields password) || return 1
+    [[ -n $passw ]] || return 1
+    printf '%s\n' "$passw"
 
     if $do_copy; then
-        echo $passw | pbcopy
+        printf '%s' "$passw" | pbcopy
     fi
 }
 
@@ -182,7 +203,15 @@ function tab {
 
 
 function talk {
-    [[ "$*" == *"-s"* ]] && local save=true || local save=false
+    local save=false do_play=false do_pause=false
+    local arg
+    for arg in "$@"; do
+        case "$arg" in
+            (-s) save=true ;;
+            (-p) do_play=true ;;
+            (-P) do_pause=true ;;
+        esac
+    done
 
     if $save; then
         local folder="$HOME/Library/Mobile Documents/com~apple~CloudDocs/media"
@@ -205,6 +234,11 @@ function talk {
             sed 's/[^[:alnum:][:punct:][:space:]]//g'
     )
 
+    if [[ -z ${text//[[:space:]]/} ]]; then
+        echo "talk: no text" >&2
+        return 1
+    fi
+
     # prepare running -------------------------------------------- #
 
     local chunk_size=4000
@@ -216,10 +250,13 @@ function talk {
     # record in chunks ------------------------------------------- #
 
     while ((start <= text_length)); do
-        local chunk="${text[start - 1, start + chunk_size - 2]}"
+        local chunk="${text[start, start + chunk_size - 1]}"
 
         file_name="$folder/tmp_$(cnt | tr -d '[:space:]').mp3"
-        echo "$chunk" | gosling - $file_name -r 1.2
+        if ! echo "$chunk" | gosling - "$file_name" -r 1.2; then
+            echo "talk: gosling failed" >&2
+            return 1
+        fi
         files+=("$file_name")
         ((start += chunk_size))
         sleep 0.5
@@ -228,15 +265,18 @@ function talk {
     # combine chunks --------------------------------------------- #
 
     file_name="$folder/$(cnt | tr -d '[:space:]').mp3"
-    cat "${files[@]}" >"$file_name"
+    if ! cat "${files[@]}" >"$file_name"; then
+        echo "talk: combining chunks failed" >&2
+        return 1
+    fi
     rm "${files[@]}"
 
-    if [[ "$*" == *"-p"* ]]; then
+    if $do_play; then
         mpv --msg-level=all=error,statusline=status "$file_name"
-    elif [[ "$*" == *"-P"* ]]; then
+    elif $do_pause; then
         mpv --msg-level=all=error,statusline=status --pause "$file_name"
     else
-        open $file_name
+        open "$file_name"
     fi
 }
 
@@ -245,6 +285,7 @@ function weather {
     local layout="2"
 
     if [[ "$1" == "-l" ]]; then
+        if [[ $# -lt 2 ]]; then echo "Missing argument for $1" >&2; return 1; fi
         layout="$2"
         shift 2
     fi
@@ -265,7 +306,10 @@ function yadm_enc {
         return 1
     fi
 
-    yadm encrypt
+    if ! yadm encrypt; then
+        echo -n "" | pbcopy
+        return 1
+    fi
 
     pbpaste
 
@@ -324,8 +368,10 @@ function _later_completions {
 }
 compdef _later_completions later
 
+# Queue adding a task for later
 function latera { later "a \"$*\""; }
 
+# Queue opening a URL for later
 function latero {
     local url="$*"
     if [[ $url != http* ]]; then

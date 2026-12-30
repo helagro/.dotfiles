@@ -8,6 +8,7 @@ state_keys=($(echo $state_json | jq -r 'keys[]'))
 
 # ============================== MATCH FUNCTIONS ============================= #
 
+# Print line (without *-IF part) if any state condition matches
 function match_or {
     local line="$1"
 
@@ -24,6 +25,7 @@ function match_or {
     done
 }
 
+# Print line (without **-IF part) only if all state conditions match
 function match_and {
     local line="$1"
 
@@ -43,7 +45,9 @@ function match_and {
 # ================================== HELPERS ================================= #
 
 function is_truthy {
-    [[ $1 == true || $1 != <-> || $1 -ge 1 ]]
+    [[ $1 == true ]] && return 0
+    [[ $1 == <-> || $1 == -<-> ]] && [[ $1 -ge 1 ]] && return 0
+    [[ -n $1 && $1 != false && $1 != null && $1 != <-> && $1 != -<-> ]]
 }
 
 # ==================================== EXECUTION =================================== #

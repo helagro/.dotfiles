@@ -27,8 +27,13 @@ while [[ $# -gt 0 ]]; do
     esac
 done
 
-seconds2=$(date -j -f "%H:%M" "$2" +"%s" 2>/dev/null)
-seconds1=$(date -j -f "%H:%M" "$1" +"%s" 2>/dev/null)
+if [[ $(uname) == 'Darwin' ]]; then
+    seconds2=$(date -j -f "%H:%M" "$2" +"%s" 2>/dev/null)
+    seconds1=$(date -j -f "%H:%M" "$1" +"%s" 2>/dev/null)
+else
+    seconds2=$(date -d "$2" +"%s" 2>/dev/null)
+    seconds1=$(date -d "$1" +"%s" 2>/dev/null)
+fi
 diff=$((seconds2 - seconds1))
 
 if [ $diff -lt 0 ]; then

@@ -10,7 +10,7 @@ function back {
     do_now -w p/situations/return > /dev/null
     ob back | cat
 
-    ( glo tracking values | python3 /Users/h/.dotfiles/scripts/lang/python/sync_map.py & ) &>/dev/null
+    ( glo tracking values | python3 $HOME/.dotfiles/scripts/lang/python/sync_map.py & ) &>/dev/null
 }
 
 function cook {
@@ -78,7 +78,7 @@ function wake {
     if [[ -n $1 || ( -n $cort_taken && $cort_taken != 0 ) ]]; then
         wifi on
         ({
-            while ! ping -c 1 -t 1 8.8.8.8 &>/dev/null; do
+            while ! ping_once 8.8.8.8; do
                 sleep 0.3
             done
 
@@ -111,6 +111,7 @@ function dawn {
     while [[ $# -gt 0 ]]; do
         case "$1" in
         -f | --focus)
+            if [[ $# -lt 2 ]]; then echo "Missing argument for $1" >&2; return 1; fi
             focus_mode="$2"
             shift 2
             ;;
@@ -133,7 +134,7 @@ function dawn {
 
     # sync ------------------------------------------------------- #
 
-    while ! ping -c 1 -t 1 8.8.8.8 &>/dev/null; do
+    while ! ping_once 8.8.8.8; do
         sleep 0.3
         echo "(waiting for internet...)"
     done
@@ -189,7 +190,7 @@ function dawn {
 
     if $should_extra; then
         [[ $(ob rule | lines) -gt 1 ]] && ob rule
-        echo "$streaks" | bat -p --color=always -l json
+        echo "$streaks" | rat.sh -p --color=always -l json
 
         # If headache
         if map.sh -s 's.head' && ! map.sh -s 'ps.off'; then
@@ -346,14 +347,14 @@ function eve {
         vared -p "Screen: " -c screen
         if [[ -n "$screen" ]]; then 
             local screen_min=$(hm $screen)
-            a "screen $screen_min s #u"
+            a "screen $screen_min s"
         fi
 
         if map.sh -s 'opt.track_decomp'; then
             vared -p "Decomp: " -c decomp
             if [[ -n "$decomp" ]]; then 
                 local decomp_min=$(hm $decomp)
-                a "decomp $decomp_min #u"
+                a "decomp $decomp_min"
             fi
         fi
 
@@ -372,7 +373,13 @@ function eve {
 
     # auto track ------------------------------------------------- #
 
-    $before_midnight && $is_online && (eve_track &)
+
+    if $before_midnight && $is_online; then
+        (
+            eve_track &
+            ! s_or off && "$MY_SCRIPTS/lang/shell/rolling_average.sh" -i meditation_min_avg &
+        )
+    fi
 
     # display main ----------------------------------------------- #
 
@@ -420,7 +427,7 @@ function bedtime {
         vared -p "Decomp: " -c decomp
         if [[ -n "$decomp" ]]; then 
             local decomp_min=$(hm $decomp)
-            a "decomp $decomp_min #u"
+            a "decomp $decomp_min"
         fi
     fi
 
@@ -428,6 +435,10 @@ function bedtime {
     a 'flush @rm'
 
     if is_home; then
+        if s_or stiff ps.off; then
+            echo "heat pad"
+        fi
+
         # handle loc ----------------------------------------------------------------- #
 
         (
@@ -446,7 +457,6 @@ function bedtime {
         fi
 
         if [[ $month -le 2 || $month -ge 11 ]]; then
-            echo "have warm clothes near"
             echo "scarf?"
         elif [[ $month -ge 4 && $month -le 5 ]]; then
             echo 'USE eye mask'
@@ -486,8 +496,15 @@ function bedtime {
         short -s phondo "flight mode"
     fi
 
-    local uptime=$(sysctl -n kern.boottime | awk '{print $4}' | tr -d ',')
-    if [[ $uptime -lt $(date -v-10d +%s) ]]; then
+    local boot_time ten_days_ago
+    if [[ $(uname) == 'Darwin' ]]; then
+        boot_time=$(sysctl -n kern.boottime | awk '{print $4}' | tr -d ',')
+        ten_days_ago=$(date -v-10d +%s)
+    else
+        boot_time=$(( $(date +%s) - $(cut -d. -f1 /proc/uptime) ))
+        ten_days_ago=$(date -d '-10 days' +%s)
+    fi
+    if [[ $boot_time -lt $ten_days_ago ]]; then
         if ask "Shut down?"; then
             wait
             sudo shutdown -h now

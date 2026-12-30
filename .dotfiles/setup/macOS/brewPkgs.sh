@@ -38,29 +38,29 @@ brew install "yadm" -q
 brew install "zsh-autosuggestions" -q
 brew install "zsh-syntax-highlighting" -q
 # Casks
-brew install "1password" -q
-brew install "1password-cli" -q
-brew install "android-platform-tools" -q
-brew install "android-studio" -q
-brew install "blackhole-2ch" -q
-brew install "caffeine" -q
-brew install "chatgpt" -q
-brew install "docker-desktop" -q
-brew install "font-jetbrains-mono-nerd-font" -q
-brew install "gcloud-cli" -q
-brew install "google-chrome" -q
-brew install "google-cloud-sdk" -q
-brew install "iterm2" -q
-brew install "kdenlive" -q
-brew install "keyboardcleantool" -q
-brew install "middleclick" -q
-brew install "miniconda" -q
-brew install "mission-control-plus" -q
-brew install "monitorcontrol" -q
-brew install "neardrop" -q
-brew install "notunes" -q
-brew install "obsidian" -q
-brew install "opera" -q
-brew install "rectangle" -q
-brew install "visual-studio-code" -q
-brew install "zulu@8" -q
+brew install --cask "1password" -q
+brew install --cask "1password-cli" -q
+brew install --cask "android-platform-tools" -q
+brew install --cask "android-studio" -q
+brew install --cask "blackhole-2ch" -q
+brew install --cask "caffeine" -q
+brew install --cask "chatgpt" -q
+brew install --cask "docker-desktop" -q
+brew install --cask "font-jetbrains-mono-nerd-font" -q
+brew install --cask "gcloud-cli" -q
+brew install --cask "google-chrome" -q
+brew install --cask "google-cloud-sdk" -q
+brew install --cask "iterm2" -q
+brew install --cask "kdenlive" -q
+brew install --cask "keyboardcleantool" -q
+brew install --cask "middleclick" -q
+brew install --cask "miniconda" -q
+brew install --cask "mission-control-plus" -q
+brew install --cask "monitorcontrol" -q
+brew install --cask "neardrop" -q
+brew install --cask "notunes" -q
+brew install --cask "obsidian" -q
+brew install --cask "opera" -q
+brew install --cask "rectangle" -q
+brew install --cask "visual-studio-code" -q
+brew install --cask "zulu@8" -q

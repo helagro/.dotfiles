@@ -24,6 +24,7 @@ readonly task_string
 
 # ------------------------- FUNCTIONS ------------------------ #
 
+# Show a task and prompt for a triage action
 function menu {
     
     # Print prompt
@@ -83,14 +84,20 @@ function colorize {
 
 # -------------------------- ACTIONS ------------------------- #
 
+# Complete a Todoist task, queueing it for later if offline
 function close {
-    if ping -c 1 -t 1 8.8.8.8 &>/dev/null; then
+    # -t is timeout on macOS but TTL on Linux; Linux timeout is -W (seconds)
+    local ping_timeout='-W1'
+    [[ $(uname) == 'Darwin' ]] && ping_timeout='-t1'
+
+    if ping -c 1 $ping_timeout 8.8.8.8 &>/dev/null; then
         (nohup todoist c "$1" >/dev/null 2>&1 &)
     else
         python3 $MY_SCRIPTS/lang/python/later.py "tdc $1" 
     fi
 }
 
+# Prompt to edit a task, re-add it and close the original
 function do_update {
 
     # Parse parts

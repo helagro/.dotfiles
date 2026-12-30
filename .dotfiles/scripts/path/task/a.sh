@@ -12,6 +12,7 @@ did_local=false
 
 # -------------------------- PROCESS ------------------------- #
 
+# Route an item to local, server or Todoist; store it if all fail
 function process {
     my_log "MISC: processing $1"
 
@@ -99,6 +100,7 @@ function upload_stored {
 
 # update map ----------------------------------------------------------------- #
 
+# Increment s.* counters for "name number" parts of an item
 function update_map {
     if ! command -v map.sh >/dev/null 2>&1; then
         echo "WARN: map.sh not found, skipping map update"

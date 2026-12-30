@@ -177,6 +177,7 @@ function act_sync {
 }
 
 
+# Drop an act if its Todoist list is below the minimum count
 function act_td_filter {
     local filter="$1"
     local min_count="$2"
@@ -197,6 +198,7 @@ function act_td_filter {
 }
 
 
+# Drop an act if its note has too few unchecked items
 function act_ob_filter {
     local note_path="$1"
     local min_length="$2"

@@ -1,5 +1,6 @@
 #!/bin/zsh
 
+# Extract a task line's id, or its content without the id
 function tdxtract {
     local content=$2
 
