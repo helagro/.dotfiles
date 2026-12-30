@@ -61,6 +61,7 @@ function s_or {
 # ==================================== LOC =================================== #
 
 alias loccb="loc p chill && sleep 0.3 && loc dev eve lvl 15"
+alias roofl="loc dev roof lvl"
 
 # Set the darkish local lighting preset
 function locdb {

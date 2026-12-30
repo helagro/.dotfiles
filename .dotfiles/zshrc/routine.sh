@@ -344,11 +344,11 @@ function eve {
     echo
 
     if $before_midnight && ! $is_visit && $is_online; then
-        vared -p "Screen: " -c screen
-        if [[ -n "$screen" ]]; then 
-            local screen_min=$(hm $screen)
-            a "screen $screen_min s"
-        fi
+        # vared -p "Screen: " -c screen
+        # if [[ -n "$screen" ]]; then 
+        #     local screen_min=$(hm $screen)
+        #     a "screen $screen_min s"
+        # fi
 
         if map.sh -s 'opt.track_decomp'; then
             vared -p "Decomp: " -c decomp

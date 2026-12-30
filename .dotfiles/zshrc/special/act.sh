@@ -114,6 +114,7 @@ function handle_activity_presets {
 
     elif [[ $activity_project == '.shower' ]]; then
         shower --from-act
+        ! s_or "with" && a "process 20"
         return 1
 
     elif [[ $activity_project == '.eat' ]]; then

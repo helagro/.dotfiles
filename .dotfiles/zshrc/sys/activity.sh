@@ -506,51 +506,14 @@ function sw {
         sw_status=$?
     else
         # Portable fallback stopwatch (e.g. Linux, where $DOC/stopwatch/main
-        # is a macOS binary): count up in zsh until $time (MM:SS) is reached
-        # or Enter/q/Ctrl-C. Display goes to stderr if just_output, so stdout
-        # stays clean for the minute count.
-        local limit=0
-        if [[ $time == *:* ]]; then
-            local -a parts=(${(s.:.)time})
-            if [[ ${#parts} -eq 3 ]]; then
-                limit=$(( parts[1] * 3600 + parts[2] * 60 + parts[3] ))
-            else
-                limit=$(( parts[1] * 60 + parts[2] ))
-            fi
-        elif [[ -n $time ]]; then
-            limit=$(( time * 60 ))
-        fi
-
-        setopt localoptions localtraps
-        local sw_interrupted=false
-        trap 'sw_interrupted=true' INT
-
-        local elapsed=0 key=''
-        while true; do
-            if $just_output; then
-                printf '\r%02d:%02d' $(( elapsed / 60 )) $(( elapsed % 60 )) >&2
-            else
-                printf '\r%02d:%02d' $(( elapsed / 60 )) $(( elapsed % 60 ))
-            fi
-
-            [[ $limit -gt 0 && $elapsed -ge $limit ]] && break
-            $sw_interrupted && break
-
-            if [[ -t 0 ]]; then
-                key=''
-                read -k 1 -t 1 key 2>/dev/null
-                [[ $key == $'\n' || $key == $'\r' || $key == 'q' ]] && break
-            else
-                sleep 1
-            fi
-
-            elapsed=$(( $(date +%s) - start_time ))
-        done
-
+        # is a macOS binary): count-up timer in its own script, no
+        # dependencies. Display goes to stderr if just_output, so stdout
+        # stays clean for the minute count. Run via zsh so it works before
+        # its executable permission is set.
         if $just_output; then
-            printf '\n' >&2
+            zsh "${MY_SCRIPTS:-$HOME/.dotfiles/scripts}/lang/shell/sw_timer.sh" --just-output "$time"
         else
-            printf '\n'
+            zsh "${MY_SCRIPTS:-$HOME/.dotfiles/scripts}/lang/shell/sw_timer.sh" "$time"
         fi
     fi
 
